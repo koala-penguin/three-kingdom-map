@@ -1,84 +1,29 @@
-[한국어](README.md) | English
+English | [한국어](README.md)
 
-# Three Kingdoms: 200 Key Places Interactive Map · 三國志 歷史地理 大圖鑑
+# Three Kingdoms 200-Location Historical Atlas v2.0 · 三國志 歷史地理 大圖鑑
 
-> An interactive web atlas of the 200 most important places from the historical *Records of the Three Kingdoms* (三國志) and the novel *Romance of the Three Kingdoms* (三國演義). It runs in any browser with nothing to install.
->
-> *Note: the app's interface and text are in Korean.*
+> A single-file, museum-grade interactive historical atlas mapping the **200 key locations** of *Records of the Three Kingdoms* (正史) and *Romance of the Three Kingdoms* (演義).
+> Opens directly in desktop and mobile browsers (including iPhone Safari) with zero installation.
 
-**🔗 Live demo:** https://koala-penguin.github.io/three-kingdom-map/
+**🔗 Live Site:** https://koala-penguin.github.io/three-kingdom-map/
 
 ---
 
-## About
+## What's New in v2.0
 
-Luoyang, Xuchang, Red Cliffs, Chengdu and Wuzhang Plains come up again and again in the Three Kingdoms story. This map shows where each place actually was, what happened there, and which modern city it is today.
+- **Map-First Editorial Atlas UI**: Floating single-row command bar (`⌘K` / `/` instant spotlight search), collapsible inspector drawer, full-screen gallery view, and Obsidian Ink ↔ Antique Parchment theme switcher.
+- **Zero-Blur DPR Canvas Engine & Collision Solver**: Priority-sorted spatial-hash label collision avoidance eliminates overlapping markers at every zoom level; ultra-close pairs (e.g., Xiangyang/Fancheng, Hulao/Sishui) fan out cleanly on click.
+- **Chronicle Timeline & Era Territorial Overlays (184–280 CE)**: Scrub across 7 eras (184 Yellow Turban, 190 Anti-Dong Zhuo, 200 Guandu, 208 Red Cliffs, 220 Tripartite, 234 Northern Expeditions, 263 Fall of Shu) with dynamic faction territory polygons.
+- **8 Iconic Hero Footprints**: Trace chronological life journeys of Cao Cao, Liu Bei, Sun Quan, Zhuge Liang, Guan Yu, Lü Bu, Zhou Yu, and Sima Yi with animated Bézier march arrows.
+- **7 Historical Campaign Tours**: Animated step-by-step march routes with smooth camera fly-to transitions.
+- **March Distance & Logistics Calculator**: Computes true Haversine `km`, Eastern Han *li* (`漢里`, ~415.8 m), terrain-adjusted infantry/cavalry/fleet travel days, and estimated grain rations for a 10,000-troop army.
+- **Historical Cartography Corrections**: Added the ancient Ji River (濟水), Juyeze, Yunmengze, and Qilian Mountains; removed the anachronistic Hongze Lake; fixed 16 unreachable category items and 10 misnamed entries; added toggleable Han 13 Provinces borders.
+- **13-Province Exploration Codex & 3-Mode Geography Quiz**: Track exploration across all 13 Han provinces (200/200), unlock achievement badges, export JSON backups, and play Event/Modern-Location/Figures quizzes.
+- **URL Hash Deep-Linking**: Share direct links to any city, era, campaign, or hero (`#loc=7`, `#era=208`, `#tour=CHIBI`, `#hero=ZHUGELIANG`).
 
-- **200 places**, ranked 1 to 200 by historical importance and fame.
-- Every place has a **5-page detail card**:
-  1. Overview & strategy
-  2. Historical record (*Sanguozhi*)
-  3. Story in the novel (*Romance*)
-  4. Modern location
-  5. Sources
-- Every place lists its **modern administrative location**, e.g. Luoyang → Luoyang City, Henan, China.
+## Quick Region Jumps (7 Regions)
+All China · Central Plains · Hebei/Liaodong · Guanzhong/Liang · Bashu/Nanzhong · Jingzhou · Jiangdong/Huainan
 
-## Features
-
-### 🗺️ Interactive map
-- Drag or touch to pan, and use the scroll wheel or pinch to zoom. More place cards appear as you zoom in.
-- **Region shortcuts:**
-  - Central Plains
-  - Hebei & Liaodong
-  - Guanzhong & Liang
-  - Jiangdong & Huainan
-  - All of China
-- **Major rivers:** Yellow River, Yangtze, Han, Wei, Huai, and the Three Gorges.
-- **Han-dynasty provinces:** the 13 provinces of the Later Han (Sili, Yu, Yan, Ji, Bing, You, Qing, Xu, Yang, Jing, Yi, Liang, Jiao), plus the Nanzhong region.
-- **Faction colours:** Wei, Shu-Han and Wu strongholds each have their own colour.
-- **Themes:** 🌙 dark mode and 📜 antique parchment mode.
-- **Views:** split map + card view, or a 🗂️ grid of all 200 places.
-
-### 🚩 Historical route tours
-Seven guided tours that step through the key campaigns in order:
-1. 🔥 Coalition against Dong Zhuo & Battle of Guandu (10 stops)
-2. 🌊 Battle of Red Cliffs & the founding of the three kingdoms (9)
-3. ⛰️ Liu Bei enters Shu & the Hanzhong campaign (9)
-4. ⚔️ Guan Yu's Fancheng offensive & Battle of Yiling (8)
-5. 🌟 Zhuge Liang's southern campaign & five Northern Expeditions (9)
-6. 🛡️ Hefei, Ruxu & the Huainan front (6)
-7. 🐎 Deng Ai's Yinping march & reunification under Jin (8)
-
-### 🔍 Search, filter & sort
-- **Filter by type:**
-  - 🏯 Capitals & bases
-  - ⚔️ Battlefields & strategic points
-  - 🛡️ Passes & fortresses
-  - 👑 Warlord territories
-  - 📜 Hometowns & historic sites
-- **Filter by rank band:** top 30, top 50, 51–100, 101–150, 151–200.
-- **Sort by:** importance, reverse importance, Korean alphabetical order, or length of commentary.
-- **People links:** click a person to find every place linked to them.
-- **Extras:** ★ favourites and random place discovery.
-- **Nearby strongholds:** straight-line distances (km) to neighbouring strongholds, with one-click jumps.
-
-### 🔗 Sources
-- Locations follow Tan Qixiang's *Historical Atlas of China* (中國歷史地圖集), Vol. 3.
-- Distances were measured from Google Maps coordinates.
-- Each place links to Wikipedia (Korean and Chinese), Namuwiki and Wikimedia Commons.
-
-## Usage
-- **Online:** open the link above.
-- **Offline:** download `index.html` and open it in a browser. All images are embedded in the file, but the layout (Tailwind CDN) and fonts (Google Fonts) need an internet connection.
-- **Devices:** works on desktop and mobile, including touch and pinch-zoom.
-
-## Tech
-- A single self-contained static file (`index.html`, ~5 MB). It needs no server and no build step.
-- Built with HTML, Tailwind CSS and vanilla JavaScript.
-- Images are embedded in the file as Base64.
-- Hosted on GitHub Pages.
-
-## Notes
-- The history follows the official record (*Sanguozhi*). Events dramatised in the novel are kept separate, in the "Story in the novel" card.
-- Scholars disagree on where some ancient sites were. If you spot an error, please open an Issue.
-- Images and linked materials belong to their respective owners.
+## Sources & Methodology
+- Historical geography follows Tan Qixiang's *The Historical Atlas of China*, Vol. 3 (Three Kingdoms & Western Jin).
+- Distances use true great-circle Haversine calculations on modern coordinates converted to Eastern Han *li* (`1 km ≈ 2.405 li`).
