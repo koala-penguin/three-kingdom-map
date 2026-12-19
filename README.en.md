@@ -1,6 +1,6 @@
 English | [한국어](README.md)
 
-# Three Kingdoms 200-Location Historical Atlas v2.0 · 三國志 歷史地理 大圖鑑
+# Three Kingdoms 200-Location Historical Atlas v4.0 (3D RTK8-Style) · 三國志 歷史地理 大圖鑑
 
 > A single-file, museum-grade interactive historical atlas mapping the **200 key locations** of *Records of the Three Kingdoms* (正史) and *Romance of the Three Kingdoms* (演義).
 > Opens directly in desktop and mobile browsers (including iPhone Safari) with zero installation.
@@ -9,7 +9,7 @@ English | [한국어](README.md)
 
 ---
 
-## What's New in v2.0
+## What's New in v4.0 (3D RTK8-Style)
 
 - **Map-First Editorial Atlas UI**: Floating single-row command bar (`⌘K` / `/` instant spotlight search), collapsible inspector drawer, full-screen gallery view, and Obsidian Ink ↔ Antique Parchment theme switcher.
 - **Zero-Blur DPR Canvas Engine & Collision Solver**: Priority-sorted spatial-hash label collision avoidance eliminates overlapping markers at every zoom level; ultra-close pairs (e.g., Xiangyang/Fancheng, Hulao/Sishui) fan out cleanly on click.
