@@ -308,6 +308,118 @@ html, body {
   }
 }
 
+/* Searchable 100-Hero Footprint Combobox */
+.hero-combo-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 38px;
+  padding: 0 0.5rem 0 0.65rem;
+  border-radius: 0.65rem;
+  border: 1px solid var(--border-hairline);
+  background-color: var(--bg-surface-3);
+  color: var(--ink-primary);
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+.hero-combo-bar:focus-within {
+  border-color: var(--accent-gold);
+  box-shadow: 0 0 0 2px var(--accent-gold-soft);
+}
+.hero-combo-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: 0;
+  outline: none !important;
+  background: transparent;
+  color: var(--ink-primary);
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 0.35rem 0;
+}
+.hero-combo-input::placeholder {
+  color: var(--ink-muted);
+  font-weight: 500;
+}
+.hero-combo-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 0.4rem;
+  border: 0;
+  background: transparent;
+  color: var(--ink-muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+.hero-combo-icon-btn:hover {
+  background-color: var(--accent-gold-soft);
+  color: var(--ink-primary);
+}
+.hero-faction-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.2rem 0.5rem;
+  border-radius: 9999px;
+  border: 1px solid var(--border-hairline);
+  background-color: var(--bg-surface-2);
+  color: var(--ink-secondary);
+  font-size: 0.66rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 120ms ease;
+}
+.hero-faction-tab:hover {
+  border-color: var(--border-gold);
+  color: var(--ink-primary);
+}
+.hero-faction-tab.active {
+  background-color: var(--accent-gold);
+  border-color: var(--accent-gold);
+  color: #ffffff;
+}
+[data-theme="dark"] .hero-faction-tab.active {
+  color: #10131a;
+}
+.hero-option-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.5rem 0.65rem;
+  border: 0;
+  border-color: var(--border-hairline);
+  background: transparent;
+  color: var(--ink-primary);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 100ms ease;
+}
+.hero-option-item:hover,
+.hero-option-item.is-highlighted {
+  background-color: var(--accent-gold-soft);
+}
+.hero-option-item.is-selected {
+  background-color: rgba(140, 102, 20, 0.22);
+}
+[data-theme="dark"] .hero-option-item.is-selected {
+  background-color: rgba(218, 181, 94, 0.24);
+}
+.hero-faction-badge {
+  font-size: 0.62rem;
+  font-weight: 700;
+  padding: 0.1rem 0.42rem;
+  border-radius: 9999px;
+  border: 1px solid var(--border-hairline);
+  white-space: nowrap;
+}
+
   </style>
 </head>
 <body>
@@ -417,7 +529,7 @@ html, body {
         </div>
 
         <!-- Section 3: Campaigns & Hero Footprints -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        <div class="space-y-3">
           <div>
             <label for="select-campaign-tour" class="block text-[11px] font-bold mb-1" style="color: var(--ink-muted);">역사 대장정 투어 (7선)</label>
             <select id="select-campaign-tour" class="btn-atlas w-full !justify-start text-xs">
@@ -431,19 +543,35 @@ html, body {
               <option value="FALL_OF_SHU">🐎 7. 음평 기습·통일</option>
             </select>
           </div>
-          <div>
-            <label for="select-hero-footprint" class="block text-[11px] font-bold mb-1" style="color: var(--ink-muted);">영웅 행적 트래커 (8인)</label>
-            <select id="select-hero-footprint" class="btn-atlas w-full !justify-start text-xs">
-              <option value="NONE">선택 안 함</option>
-              <option value="CAOCAO">🔵 조조 (曹操 · 17곳)</option>
-              <option value="LIUBEI">🟢 유비 (劉備 · 16곳)</option>
-              <option value="SUNQUAN">🔴 손권 (孫權 · 12곳)</option>
-              <option value="ZHUGELIANG">🟣 제갈량 (諸葛亮 · 17곳)</option>
-              <option value="GUANYU">🏮 관우 (關羽 · 16곳)</option>
-              <option value="LUBU">🟠 여포 (呂布 · 11곳)</option>
-              <option value="ZHOUYU">🌸 주유 (周瑜 · 10곳)</option>
-              <option value="SIMAYI">🔷 사마의 (司馬懿 · 11곳)</option>
-            </select>
+          <div id="hero-combobox" class="relative">
+            <div class="flex items-center justify-between mb-1">
+              <label for="hero-search-input" class="block text-[11px] font-bold" style="color: var(--ink-muted);">영웅 행적 트래커 (100인)</label>
+              <span id="hero-selected-badge" class="hidden text-[10px] font-bold px-2 py-0.5 rounded-full" style="background: var(--accent-gold-soft); color: var(--accent-gold);"></span>
+            </div>
+            <input type="hidden" id="select-hero-footprint" value="NONE">
+            <div class="hero-combo-bar">
+              <span id="hero-active-dot" class="w-2.5 h-2.5 rounded-full shrink-0 hidden"></span>
+              <svg id="hero-search-icon" class="w-3.5 h-3.5 shrink-0 opacity-65" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+              <input id="hero-search-input" type="text" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="hero-dropdown-list" aria-autocomplete="list" placeholder="무장 이름 · 한자 · 자(字) · 초성 검색 (100인)..." class="hero-combo-input">
+              <button id="hero-search-clear" type="button" class="hero-combo-icon-btn hidden" aria-label="무장 검색 초기화" title="초기화">✕</button>
+              <button id="hero-dropdown-toggle" type="button" class="hero-combo-icon-btn" aria-label="영웅 100인 목록 열기" title="목록 펼치기">▾</button>
+            </div>
+            <div id="hero-dropdown-panel" class="hidden mt-1.5 rounded-xl border overflow-hidden" style="background-color: var(--bg-surface-2); border-color: var(--border-gold); box-shadow: 0 8px 20px rgba(0,0,0,0.16);">
+              <div class="p-2 border-b space-y-1.5" style="border-color: var(--border-hairline); background-color: var(--bg-surface-3);">
+                <div id="hero-faction-tabs" class="flex flex-wrap gap-1" role="group" aria-label="영웅 세력 필터">
+                  <button type="button" data-hero-faction="ALL" class="hero-faction-tab active">전체 100</button>
+                  <button type="button" data-hero-faction="조위(曹魏)" class="hero-faction-tab"><span class="w-1.5 h-1.5 rounded-full" style="background:#3b82f6;"></span>조위 31</button>
+                  <button type="button" data-hero-faction="촉한(蜀漢)" class="hero-faction-tab"><span class="w-1.5 h-1.5 rounded-full" style="background:#10b981;"></span>촉한 29</button>
+                  <button type="button" data-hero-faction="동오(東吳)" class="hero-faction-tab"><span class="w-1.5 h-1.5 rounded-full" style="background:#ef4444;"></span>동오 20</button>
+                  <button type="button" data-hero-faction="군웅/격전지" class="hero-faction-tab"><span class="w-1.5 h-1.5 rounded-full" style="background:#f97316;"></span>군웅 20</button>
+                </div>
+                <div class="flex items-center justify-between text-[10px]" style="color: var(--ink-muted);">
+                  <span id="hero-match-count" class="tabular-nums font-semibold">100 / 100인 표시 중</span>
+                  <button id="btn-hero-clear-selection" type="button" class="font-bold hover:underline hidden" style="color: var(--accent-cinnabar);">✕ 행적 해제</button>
+                </div>
+              </div>
+              <div id="hero-dropdown-list" role="listbox" aria-label="삼국지 영웅 100인 목록" class="max-h-[230px] overflow-y-auto divide-y" style="--tw-divide-opacity: 0.5;"></div>
+            </div>
           </div>
         </div>
 
@@ -1106,154 +1234,4484 @@ const ERA_TERRITORIES = {
 };
 
 const HERO_FOOTPRINTS = {
-  CAOCAO: {
-    id: 'CAOCAO', name: '조조', hanja: '曹操', faction: '조위(曹魏)', color: '#3b82f6',
-    stops: [
-      { rank: 99, year: '155', action: '패국 초현(조조 고향) 출생 및 조씨·하후씨 종친 기반' },
-      { rank: 1, year: '189', action: '낙양 동탁 전횡 시기 탈출 및 반동탁 기류 목격' },
-      { rank: 49, year: '189', action: '진류에서 가산을 모아 반동탁 의병 거병' },
-      { rank: 88, year: '192', action: '연주 목사 부임 후 견성을 치소로 삼아 세력 확립' },
-      { rank: 48, year: '194~195', action: '여포와 복양 공방전 및 연주 수복' },
-      { rank: 2, year: '196', action: '헌제를 허도로 천도시켜 봉천자이령불신 체제 구축' },
-      { rank: 26, year: '197', action: '완성 전투에서 장수의 야습으로 전위·조앙 상실' },
-      { rank: 17, year: '198~199', action: '하비성 수공으로 여포 격파 및 처형' },
-      { rank: 8, year: '200', action: '관도대전에서 원소군과 대치하며 승기 확보' },
-      { rank: 81, year: '200', action: '오소 군량기지 야간 기습 소각으로 관도 승리 확정' },
-      { rank: 6, year: '204', action: '장하 수공으로 업성 함락, 이후 동작대(210) 건립' },
-      { rank: 68, year: '207', action: '백랑산 전투로 오환 선우 답돈 격파 및 하북 평정' },
-      { rank: 7, year: '208', action: '적벽 화공 대패 후 오림·화용도로 패주' },
-      { rank: 27, year: '211', action: '동관(위수) 전투에서 마초·한수 연합군 격파' },
-      { rank: 11, year: '215', action: '장로를 정벌하고 한중 평정' },
-      { rank: 35, year: '213~217', action: '유수구에서 손권과 수전 대치' },
-      { rank: 1, year: '220', action: '낙양에서 생을 마감, 아들 조비가 위나라 건국' }
+  "CAOCAO": {
+    "id": "CAOCAO",
+    "name": "조조",
+    "hanja": "曹操",
+    "courtesy": "맹덕(孟德)",
+    "faction": "조위(曹魏)",
+    "color": "#3b82f6",
+    "stops": [
+      {
+        "rank": 99,
+        "year": "155",
+        "action": "패국 초현(조조 고향) 출생 및 조씨·하후씨 종친 기반"
+      },
+      {
+        "rank": 1,
+        "year": "189",
+        "action": "낙양 동탁 전횡 시기 탈출 및 반동탁 기류 목격"
+      },
+      {
+        "rank": 49,
+        "year": "189",
+        "action": "진류에서 가산을 모아 반동탁 의병 거병"
+      },
+      {
+        "rank": 88,
+        "year": "192",
+        "action": "연주 목사 부임 후 견성을 치소로 삼아 세력 확립"
+      },
+      {
+        "rank": 48,
+        "year": "194~195",
+        "action": "여포와 복양 공방전 및 연주 수복"
+      },
+      {
+        "rank": 2,
+        "year": "196",
+        "action": "헌제를 허도로 천도시켜 봉천자이령불신 체제 구축"
+      },
+      {
+        "rank": 26,
+        "year": "197",
+        "action": "완성 전투에서 장수의 야습으로 전위·조앙 상실"
+      },
+      {
+        "rank": 17,
+        "year": "198~199",
+        "action": "하비성 수공으로 여포 격파 및 처형"
+      },
+      {
+        "rank": 8,
+        "year": "200",
+        "action": "관도대전에서 원소군과 대치하며 승기 확보"
+      },
+      {
+        "rank": 81,
+        "year": "200",
+        "action": "오소 군량기지 야간 기습 소각으로 관도 승리 확정"
+      },
+      {
+        "rank": 6,
+        "year": "204",
+        "action": "장하 수공으로 업성 함락, 이후 동작대(210) 건립"
+      },
+      {
+        "rank": 68,
+        "year": "207",
+        "action": "백랑산 전투로 오환 선우 답돈 격파 및 하북 평정"
+      },
+      {
+        "rank": 7,
+        "year": "208",
+        "action": "적벽 화공 대패 후 오림·화용도로 패주"
+      },
+      {
+        "rank": 27,
+        "year": "211",
+        "action": "동관(위수) 전투에서 마초·한수 연합군 격파"
+      },
+      {
+        "rank": 11,
+        "year": "215",
+        "action": "장로를 정벌하고 한중 평정"
+      },
+      {
+        "rank": 35,
+        "year": "213~217",
+        "action": "유수구에서 손권과 수전 대치"
+      },
+      {
+        "rank": 1,
+        "year": "220",
+        "action": "낙양에서 생을 마감, 아들 조비가 위나라 건국"
+      }
     ]
   },
-  LIUBEI: {
-    id: 'LIUBEI', name: '유비', hanja: '劉備', faction: '촉한(蜀漢)', color: '#10b981',
-    stops: [
-      { rank: 100, year: '184', action: '탁군 누상촌에서 의용군 결성(연의 도원결의) 및 황건적 첫 출전' },
-      { rank: 21, year: '190', action: '반동탁 연합군 합류 및 호뢰관 전투 참전' },
-      { rank: 120, year: '191~194', action: '평원령·평원상으로 재임하며 선정 및 북해 구원 출병' },
-      { rank: 16, year: '194', action: '도겸으로부터 서주(팽성)를 양도받음' },
-      { rank: 37, year: '194~198', action: '소패에 주둔하며 여포·원술 사이에서 세력 보존' },
-      { rank: 17, year: '198', action: '조조와 연합해 하비성에서 여포 격파' },
-      { rank: 23, year: '201~207', action: '신야에 주둔하며 서서 등용 및 기반 축적' },
-      { rank: 24, year: '207', action: '고융중 삼고초려로 제갈량과 융중대 도모' },
-      { rank: 18, year: '208', action: '조조군에 쫓겨 당양 장판파 혈전 돌파' },
-      { rank: 129, year: '208', action: '번구에서 주유와 회견하고 적벽대전 연합 출진' },
-      { rank: 91, year: '209~211', action: '유강구에 주둔하고 공안으로 개칭해 형주 거점화' },
-      { rank: 42, year: '211~212', action: '가맹관 주둔 후 유장을 상대로 익주 공략 개시' },
-      { rank: 4, year: '214', action: '익주를 평정하고 성도 입성, 221년 촉한 황제 즉위' },
-      { rank: 20, year: '219', action: '정군산에서 하후연을 꺾고 한중 장악 후 한중왕 즉위' },
-      { rank: 13, year: '221~222', action: '관우 복수전으로 동정했으나 이릉(효정)에서 육손 화공에 대패' },
-      { rank: 25, year: '222~223', action: '백제성으로 퇴각해 제갈량·이엄에게 탁고 후 영안궁 붕어' }
+  "LIUBEI": {
+    "id": "LIUBEI",
+    "name": "유비",
+    "hanja": "劉備",
+    "courtesy": "현덕(玄德)",
+    "faction": "촉한(蜀漢)",
+    "color": "#10b981",
+    "stops": [
+      {
+        "rank": 100,
+        "year": "184",
+        "action": "탁군 누상촌에서 의용군 결성(연의 도원결의) 및 황건적 첫 출전"
+      },
+      {
+        "rank": 21,
+        "year": "190",
+        "action": "반동탁 연합군 합류 및 호뢰관 전투 참전"
+      },
+      {
+        "rank": 120,
+        "year": "191~194",
+        "action": "평원령·평원상으로 재임하며 선정 및 북해 구원 출병"
+      },
+      {
+        "rank": 16,
+        "year": "194",
+        "action": "도겸으로부터 서주(팽성)를 양도받음"
+      },
+      {
+        "rank": 37,
+        "year": "194~198",
+        "action": "소패에 주둔하며 여포·원술 사이에서 세력 보존"
+      },
+      {
+        "rank": 17,
+        "year": "198",
+        "action": "조조와 연합해 하비성에서 여포 격파"
+      },
+      {
+        "rank": 23,
+        "year": "201~207",
+        "action": "신야에 주둔하며 서서 등용 및 기반 축적"
+      },
+      {
+        "rank": 24,
+        "year": "207",
+        "action": "고융중 삼고초려로 제갈량과 융중대 도모"
+      },
+      {
+        "rank": 18,
+        "year": "208",
+        "action": "조조군에 쫓겨 당양 장판파 혈전 돌파"
+      },
+      {
+        "rank": 129,
+        "year": "208",
+        "action": "번구에서 주유와 회견하고 적벽대전 연합 출진"
+      },
+      {
+        "rank": 91,
+        "year": "209~211",
+        "action": "유강구에 주둔하고 공안으로 개칭해 형주 거점화"
+      },
+      {
+        "rank": 42,
+        "year": "211~212",
+        "action": "가맹관 주둔 후 유장을 상대로 익주 공략 개시"
+      },
+      {
+        "rank": 4,
+        "year": "214",
+        "action": "익주를 평정하고 성도 입성, 221년 촉한 황제 즉위"
+      },
+      {
+        "rank": 20,
+        "year": "219",
+        "action": "정군산에서 하후연을 꺾고 한중 장악 후 한중왕 즉위"
+      },
+      {
+        "rank": 13,
+        "year": "221~222",
+        "action": "관우 복수전으로 동정했으나 이릉(효정)에서 육손 화공에 대패"
+      },
+      {
+        "rank": 25,
+        "year": "222~223",
+        "action": "백제성으로 퇴각해 제갈량·이엄에게 탁고 후 영안궁 붕어"
+      }
     ]
   },
-  SUNQUAN: {
-    id: 'SUNQUAN', name: '손권', hanja: '孫權', faction: '동오(東吳)', color: '#ef4444',
-    stops: [
-      { rank: 181, year: '182', action: '오군 부춘 출생(손견·손책·손권 손씨 본관)' },
-      { rank: 180, year: '185', action: '영아 시절 안길현(고장) 피난 체류' },
-      { rank: 51, year: '200', action: '손책 사망 후 오군을 기반으로 강동 권력 승계' },
-      { rank: 39, year: '203~208', action: '세 차례 강하(하구) 정벌로 황조 격살' },
-      { rank: 40, year: '208', action: '시상에 본영을 두고 제갈량·주유의 개전 결단 수용' },
-      { rank: 60, year: '208~209', action: '경구로 천도하고 철옹성 축조, 유비와 회동' },
-      { rank: 5, year: '211~212', action: '말릉으로 천도해 건업으로 개칭(석두성 축성)' },
-      { rank: 15, year: '208~215', action: '합비를 거듭 포위했으나 소요진에서 장료에 패퇴' },
-      { rank: 35, year: '213~217', action: '유수구에서 조조 대군과 수전 방어' },
-      { rank: 36, year: '221~229', action: '무창으로 천도해 오왕 책봉(222)·황제 즉위(229) 후 건업 재천도' },
-      { rank: 167, year: '230', action: '위온·제갈직의 이주(대만) 원정군 파견' },
-      { rank: 131, year: '230', action: '동흥제 최초 축조로 위·오 강회 방어선 강화' }
+  "SUNQUAN": {
+    "id": "SUNQUAN",
+    "name": "손권",
+    "hanja": "孫權",
+    "courtesy": "중모(仲謀)",
+    "faction": "동오(東吳)",
+    "color": "#ef4444",
+    "stops": [
+      {
+        "rank": 181,
+        "year": "182",
+        "action": "오군 부춘 출생(손견·손책·손권 손씨 본관)"
+      },
+      {
+        "rank": 180,
+        "year": "185",
+        "action": "영아 시절 안길현(고장) 피난 체류"
+      },
+      {
+        "rank": 51,
+        "year": "200",
+        "action": "손책 사망 후 오군을 기반으로 강동 권력 승계"
+      },
+      {
+        "rank": 39,
+        "year": "203~208",
+        "action": "세 차례 강하(하구) 정벌로 황조 격살"
+      },
+      {
+        "rank": 40,
+        "year": "208",
+        "action": "시상에 본영을 두고 제갈량·주유의 개전 결단 수용"
+      },
+      {
+        "rank": 60,
+        "year": "208~209",
+        "action": "경구로 천도하고 철옹성 축조, 유비와 회동"
+      },
+      {
+        "rank": 5,
+        "year": "211~212",
+        "action": "말릉으로 천도해 건업으로 개칭(석두성 축성)"
+      },
+      {
+        "rank": 15,
+        "year": "208~215",
+        "action": "합비를 거듭 포위했으나 소요진에서 장료에 패퇴"
+      },
+      {
+        "rank": 35,
+        "year": "213~217",
+        "action": "유수구에서 조조 대군과 수전 방어"
+      },
+      {
+        "rank": 36,
+        "year": "221~229",
+        "action": "무창으로 천도해 오왕 책봉(222)·황제 즉위(229) 후 건업 재천도"
+      },
+      {
+        "rank": 167,
+        "year": "230",
+        "action": "위온·제갈직의 이주(대만) 원정군 파견"
+      },
+      {
+        "rank": 131,
+        "year": "230",
+        "action": "동흥제 최초 축조로 위·오 강회 방어선 강화"
+      }
     ]
   },
-  ZHUGELIANG: {
-    id: 'ZHUGELIANG', name: '제갈량', hanja: '諸葛亮', faction: '촉한(蜀漢)', color: '#a855f7',
-    stops: [
-      { rank: 149, year: '181', action: '서주 낭야국 개양현 출생(낭야 제갈씨)' },
-      { rank: 24, year: '197~207', action: '고융중 은거 중 유비 삼고초려에 응해 융중대 제시' },
-      { rank: 39, year: '208', action: '강하에서 노숙과 만나 손·유 동맹 협상 출발' },
-      { rank: 40, year: '208', action: '시상을 방문해 손권과 주유를 항전으로 설득' },
-      { rank: 7, year: '208', action: '적벽대전 손·유 연합 승리(연의 초선차전·동남풍)' },
-      { rank: 55, year: '209', action: '형남(영릉·장사·계양) 조세 징수 및 병참 기지화' },
-      { rank: 4, year: '214~227', action: '성도 내정 총괄 및 227년 출사표 봉정' },
-      { rank: 25, year: '223', action: '백제성에서 유비의 탁고를 받고 촉한 정국 수습' },
-      { rank: 65, year: '225', action: '남중(건녕) 정벌 및 맹획 칠종칠금' },
-      { rank: 11, year: '227~234', action: '한중에 전진 본영을 두고 5차 북벌 총지휘' },
-      { rank: 34, year: '228', action: '제1차 북벌 중 천수·기성 공략 및 강유 귀순' },
-      { rank: 14, year: '228', action: '가정 전투 패배 후 읍참마속 단행' },
-      { rank: 41, year: '228', action: '제2차 북벌로 대산관을 넘어 진창성 포위' },
-      { rank: 73, year: '231', action: '제4차 북벌 노성 전투에서 사마의 주력군 격파' },
-      { rank: 74, year: '231', action: '철군 중 목문도 매복으로 위장 장합 사살' },
-      { rank: 12, year: '234', action: '제5차 북벌 오장원 둔전 대치 중 음력 8월 병사' },
-      { rank: 20, year: '234', action: '유언에 따라 정군산에 안장' }
+  "ZHUGELIANG": {
+    "id": "ZHUGELIANG",
+    "name": "제갈량",
+    "hanja": "諸葛亮",
+    "courtesy": "공명(孔明)",
+    "faction": "촉한(蜀漢)",
+    "color": "#a855f7",
+    "stops": [
+      {
+        "rank": 149,
+        "year": "181",
+        "action": "서주 낭야국 개양현 출생(낭야 제갈씨)"
+      },
+      {
+        "rank": 24,
+        "year": "197~207",
+        "action": "고융중 은거 중 유비 삼고초려에 응해 융중대 제시"
+      },
+      {
+        "rank": 39,
+        "year": "208",
+        "action": "강하에서 노숙과 만나 손·유 동맹 협상 출발"
+      },
+      {
+        "rank": 40,
+        "year": "208",
+        "action": "시상을 방문해 손권과 주유를 항전으로 설득"
+      },
+      {
+        "rank": 7,
+        "year": "208",
+        "action": "적벽대전 손·유 연합 승리(연의 초선차전·동남풍)"
+      },
+      {
+        "rank": 55,
+        "year": "209",
+        "action": "형남(영릉·장사·계양) 조세 징수 및 병참 기지화"
+      },
+      {
+        "rank": 4,
+        "year": "214~227",
+        "action": "성도 내정 총괄 및 227년 출사표 봉정"
+      },
+      {
+        "rank": 25,
+        "year": "223",
+        "action": "백제성에서 유비의 탁고를 받고 촉한 정국 수습"
+      },
+      {
+        "rank": 65,
+        "year": "225",
+        "action": "남중(건녕) 정벌 및 맹획 칠종칠금"
+      },
+      {
+        "rank": 11,
+        "year": "227~234",
+        "action": "한중에 전진 본영을 두고 5차 북벌 총지휘"
+      },
+      {
+        "rank": 34,
+        "year": "228",
+        "action": "제1차 북벌 중 천수·기성 공략 및 강유 귀순"
+      },
+      {
+        "rank": 14,
+        "year": "228",
+        "action": "가정 전투 패배 후 읍참마속 단행"
+      },
+      {
+        "rank": 41,
+        "year": "228",
+        "action": "제2차 북벌로 대산관을 넘어 진창성 포위"
+      },
+      {
+        "rank": 73,
+        "year": "231",
+        "action": "제4차 북벌 노성 전투에서 사마의 주력군 격파"
+      },
+      {
+        "rank": 74,
+        "year": "231",
+        "action": "철군 중 목문도 매복으로 위장 장합 사살"
+      },
+      {
+        "rank": 12,
+        "year": "234",
+        "action": "제5차 북벌 오장원 둔전 대치 중 음력 8월 병사"
+      },
+      {
+        "rank": 20,
+        "year": "234",
+        "action": "유언에 따라 정군산에 안장"
+      }
     ]
   },
-  GUANYU: {
-    id: 'GUANYU', name: '관우', hanja: '關羽', faction: '촉한(蜀漢)', color: '#dc2626',
-    stops: [
-      { rank: 103, year: '초기', action: '하동 해량 출생 후 호족 처단 뒤 탁군으로 망명' },
-      { rank: 100, year: '184', action: '누상촌에서 유비·장비와 의결해 의용군 참전' },
-      { rank: 86, year: '190', action: '사수관 전투 참전(연의 온주참화웅)' },
-      { rank: 21, year: '190', action: '호뢰관에서 유비·장비와 함께 여포와 격돌' },
-      { rank: 17, year: '200', action: '하비 토산 포위 속에서 조조에 조건부 투항' },
-      { rank: 31, year: '200', action: '백마 전투에서 원소군 명장 안량 참살' },
-      { rank: 137, year: '200', action: '허도 출발 시 패릉교에서 조조의 전송을 받음' },
-      { rank: 138, year: '200', action: '동령관 돌파(연의 오관참육장 제1관)' },
-      { rank: 141, year: '200', action: '여남 고성에서 유비·장비·조운과 재회(연의)' },
-      { rank: 57, year: '208', action: '장판 패전 직후 수군을 이끌고 면구에서 유비 구원' },
-      { rank: 30, year: '208', action: '적벽 패주 조조와 화용도 조우(연의 의리 석방)' },
-      { rank: 92, year: '215', action: '익양에서 노숙과 단도부회로 형주 경계 협상' },
-      { rank: 10, year: '210~219', action: '강릉(남군) 거점으로 형주 수비 총괄' },
-      { rank: 19, year: '219', action: '번성 포위전 및 수엄칠군(우금 항복·방덕 전사)' },
-      { rank: 22, year: '219', action: '후방 함락 후 맥성으로 퇴각해 최후 농성' },
-      { rank: 178, year: '219', action: '임저 협석에서 관평과 함께 생포·순절' }
+  "GUANYU": {
+    "id": "GUANYU",
+    "name": "관우",
+    "hanja": "關羽",
+    "courtesy": "운장(雲長)",
+    "faction": "촉한(蜀漢)",
+    "color": "#dc2626",
+    "stops": [
+      {
+        "rank": 103,
+        "year": "초기",
+        "action": "하동 해량 출생 후 호족 처단 뒤 탁군으로 망명"
+      },
+      {
+        "rank": 100,
+        "year": "184",
+        "action": "누상촌에서 유비·장비와 의결해 의용군 참전"
+      },
+      {
+        "rank": 86,
+        "year": "190",
+        "action": "사수관 전투 참전(연의 온주참화웅)"
+      },
+      {
+        "rank": 21,
+        "year": "190",
+        "action": "호뢰관에서 유비·장비와 함께 여포와 격돌"
+      },
+      {
+        "rank": 17,
+        "year": "200",
+        "action": "하비 토산 포위 속에서 조조에 조건부 투항"
+      },
+      {
+        "rank": 31,
+        "year": "200",
+        "action": "백마 전투에서 원소군 명장 안량 참살"
+      },
+      {
+        "rank": 137,
+        "year": "200",
+        "action": "허도 출발 시 패릉교에서 조조의 전송을 받음"
+      },
+      {
+        "rank": 138,
+        "year": "200",
+        "action": "동령관 돌파(연의 오관참육장 제1관)"
+      },
+      {
+        "rank": 141,
+        "year": "200",
+        "action": "여남 고성에서 유비·장비·조운과 재회(연의)"
+      },
+      {
+        "rank": 57,
+        "year": "208",
+        "action": "장판 패전 직후 수군을 이끌고 면구에서 유비 구원"
+      },
+      {
+        "rank": 30,
+        "year": "208",
+        "action": "적벽 패주 조조와 화용도 조우(연의 의리 석방)"
+      },
+      {
+        "rank": 92,
+        "year": "215",
+        "action": "익양에서 노숙과 단도부회로 형주 경계 협상"
+      },
+      {
+        "rank": 10,
+        "year": "210~219",
+        "action": "강릉(남군) 거점으로 형주 수비 총괄"
+      },
+      {
+        "rank": 19,
+        "year": "219",
+        "action": "번성 포위전 및 수엄칠군(우금 항복·방덕 전사)"
+      },
+      {
+        "rank": 22,
+        "year": "219",
+        "action": "후방 함락 후 맥성으로 퇴각해 최후 농성"
+      },
+      {
+        "rank": 178,
+        "year": "219",
+        "action": "임저 협석에서 관평과 함께 생포·순절"
+      }
     ]
   },
-  LUBU: {
-    id: 'LUBU', name: '여포', hanja: '呂布', faction: '군웅/격전지', color: '#f97316',
-    stops: [
-      { rank: 189, year: '초기', action: '오원군 구원 출생, 궁마 수련 후 병주 자사 정원 휘하 입문' },
-      { rank: 79, year: '189', action: '병주 진양(정원 거점)에서 주부로 활동 후 낙양행' },
-      { rank: 1, year: '189', action: '낙양에서 동탁 휘하로 합류' },
-      { rank: 21, year: '190', action: '호뢰관에서 반동탁 연합군과 격돌(삼영전여포)' },
-      { rank: 85, year: '191', action: '양인 전투에서 호진과의 불화로 손견군에 패퇴' },
-      { rank: 3, year: '192', action: '장안에서 왕윤과 모의해 동탁 주살' },
-      { rank: 48, year: '194~195', action: '조조의 빈틈을 노려 연주 복양을 기습 점거 후 공방' },
-      { rank: 194, year: '195', action: '거야 전투 패배로 연주 중·남부 상실' },
-      { rank: 16, year: '195', action: '유비가 비운 서주(팽성)를 탈취' },
-      { rank: 37, year: '196', action: '소패의 유비를 원술로부터 구해낸 원문사극' },
-      { rank: 17, year: '197~199', action: '원술 대파(197) 뒤 조조·유비의 하비성 수공으로 패망·처형' }
+  "LUBU": {
+    "id": "LUBU",
+    "name": "여포",
+    "hanja": "呂布",
+    "courtesy": "봉선(奉先)",
+    "faction": "군웅/격전지",
+    "color": "#f97316",
+    "stops": [
+      {
+        "rank": 189,
+        "year": "초기",
+        "action": "오원군 구원 출생, 궁마 수련 후 병주 자사 정원 휘하 입문"
+      },
+      {
+        "rank": 79,
+        "year": "189",
+        "action": "병주 진양(정원 거점)에서 주부로 활동 후 낙양행"
+      },
+      {
+        "rank": 1,
+        "year": "189",
+        "action": "낙양에서 동탁 휘하로 합류"
+      },
+      {
+        "rank": 21,
+        "year": "190",
+        "action": "호뢰관에서 반동탁 연합군과 격돌(삼영전여포)"
+      },
+      {
+        "rank": 85,
+        "year": "191",
+        "action": "양인 전투에서 호진과의 불화로 손견군에 패퇴"
+      },
+      {
+        "rank": 3,
+        "year": "192",
+        "action": "장안에서 왕윤과 모의해 동탁 주살"
+      },
+      {
+        "rank": 48,
+        "year": "194~195",
+        "action": "조조의 빈틈을 노려 연주 복양을 기습 점거 후 공방"
+      },
+      {
+        "rank": 194,
+        "year": "195",
+        "action": "거야 전투 패배로 연주 중·남부 상실"
+      },
+      {
+        "rank": 16,
+        "year": "195",
+        "action": "유비가 비운 서주(팽성)를 탈취"
+      },
+      {
+        "rank": 37,
+        "year": "196",
+        "action": "소패의 유비를 원술로부터 구해낸 원문사극"
+      },
+      {
+        "rank": 17,
+        "year": "197~199",
+        "action": "원술 대파(197) 뒤 조조·유비의 하비성 수공으로 패망·처형"
+      }
     ]
   },
-  ZHOUYU: {
-    id: 'ZHOUYU', name: '주유', hanja: '周瑜', faction: '동오(東吳)', color: '#ec4899',
-    stops: [
-      { rank: 146, year: '175~190', action: '여강 서현 출생 및 손책과의 교유(190년)' },
-      { rank: 199, year: '194', action: '숙부 주상이 거점으로 둔 단양 완릉과 연계해 손책 지원' },
-      { rank: 96, year: '195~196', action: '손책의 강동 진격 및 곡아 전투 참전' },
-      { rank: 59, year: '199', action: '손책과 함께 환성 함락 및 소교와 혼인' },
-      { rank: 94, year: '208', action: '시상 합류 전 파양에 주둔하며 강동 병력 정비' },
-      { rank: 40, year: '208', action: '시상에서 개전을 주장하고 수군 조련·작전 지휘' },
-      { rank: 128, year: '208', action: '삼강구에 수군 전진 기지를 두고 유비와 회동' },
-      { rank: 7, year: '208', action: '적벽 화공 대첩으로 조조의 남하 저지' },
-      { rank: 127, year: '208', action: '오림 조조 육상 진영과 선단을 화공으로 궤멸' },
-      { rank: 10, year: '208~209', action: '조인과 치열한 남군(강릉) 공방전 끝에 점령' }
+  "ZHOUYU": {
+    "id": "ZHOUYU",
+    "name": "주유",
+    "hanja": "周瑜",
+    "courtesy": "공근(公瑾)",
+    "faction": "동오(東吳)",
+    "color": "#ec4899",
+    "stops": [
+      {
+        "rank": 146,
+        "year": "175~190",
+        "action": "여강 서현 출생 및 손책과의 교유(190년)"
+      },
+      {
+        "rank": 199,
+        "year": "194",
+        "action": "숙부 주상이 거점으로 둔 단양 완릉과 연계해 손책 지원"
+      },
+      {
+        "rank": 96,
+        "year": "195~196",
+        "action": "손책의 강동 진격 및 곡아 전투 참전"
+      },
+      {
+        "rank": 59,
+        "year": "199",
+        "action": "손책과 함께 환성 함락 및 소교와 혼인"
+      },
+      {
+        "rank": 94,
+        "year": "208",
+        "action": "시상 합류 전 파양에 주둔하며 강동 병력 정비"
+      },
+      {
+        "rank": 40,
+        "year": "208",
+        "action": "시상에서 개전을 주장하고 수군 조련·작전 지휘"
+      },
+      {
+        "rank": 128,
+        "year": "208",
+        "action": "삼강구에 수군 전진 기지를 두고 유비와 회동"
+      },
+      {
+        "rank": 7,
+        "year": "208",
+        "action": "적벽 화공 대첩으로 조조의 남하 저지"
+      },
+      {
+        "rank": 127,
+        "year": "208",
+        "action": "오림 조조 육상 진영과 선단을 화공으로 궤멸"
+      },
+      {
+        "rank": 10,
+        "year": "208~209",
+        "action": "조인과 치열한 남군(강릉) 공방전 끝에 점령"
+      }
     ]
   },
-  SIMAYI: {
-    id: 'SIMAYI', name: '사마의', hanja: '司馬懿', faction: '조위(曹魏)', color: '#6366f1',
-    stops: [
-      { rank: 50, year: '199~208', action: '하내(온현·산양 일대) 출신으로 조조의 부름을 받아 출사' },
-      { rank: 45, year: '228', action: '상용 일대 맹달 토벌전으로 위 서남부 방어선 안정' },
-      { rank: 84, year: '228', action: '제1차 북벌 후 서성 방면 작전(연의 공성계 배경)' },
-      { rank: 72, year: '231', action: '상규 보리 수확전(할맥상규)으로 제갈량과 대치' },
-      { rank: 73, year: '231', action: '노성 전투에서 제갈량·위연군에 주력군 패배' },
-      { rank: 74, year: '231', action: '철군 추격 중 장합이 목문도 매복에서 전사' },
-      { rank: 135, year: '234', action: '무공 동쪽 방어선을 구축해 촉군 동진 차단' },
-      { rank: 12, year: '234', action: '오장원에서 지구전으로 제갈량의 5차 북벌 저지' },
-      { rank: 69, year: '237~238', action: '요동 양평의 공손연 정권 토벌(사마의 원정)' },
-      { rank: 119, year: '249', action: '고평릉 사변으로 조상 일파를 숙청하고 조위 실권 장악' },
-      { rank: 177, year: '251', action: '낙양 북망산 고원릉에 안장(서진 창업의 초석)' }
+  "SIMAYI": {
+    "id": "SIMAYI",
+    "name": "사마의",
+    "hanja": "司馬懿",
+    "courtesy": "중달(仲達)",
+    "faction": "조위(曹魏)",
+    "color": "#6366f1",
+    "stops": [
+      {
+        "rank": 50,
+        "year": "199~208",
+        "action": "하내(온현·산양 일대) 출신으로 조조의 부름을 받아 출사"
+      },
+      {
+        "rank": 45,
+        "year": "228",
+        "action": "상용 일대 맹달 토벌전으로 위 서남부 방어선 안정"
+      },
+      {
+        "rank": 84,
+        "year": "228",
+        "action": "제1차 북벌 후 서성 방면 작전(연의 공성계 배경)"
+      },
+      {
+        "rank": 72,
+        "year": "231",
+        "action": "상규 보리 수확전(할맥상규)으로 제갈량과 대치"
+      },
+      {
+        "rank": 73,
+        "year": "231",
+        "action": "노성 전투에서 제갈량·위연군에 주력군 패배"
+      },
+      {
+        "rank": 74,
+        "year": "231",
+        "action": "철군 추격 중 장합이 목문도 매복에서 전사"
+      },
+      {
+        "rank": 135,
+        "year": "234",
+        "action": "무공 동쪽 방어선을 구축해 촉군 동진 차단"
+      },
+      {
+        "rank": 12,
+        "year": "234",
+        "action": "오장원에서 지구전으로 제갈량의 5차 북벌 저지"
+      },
+      {
+        "rank": 69,
+        "year": "237~238",
+        "action": "요동 양평의 공손연 정권 토벌(사마의 원정)"
+      },
+      {
+        "rank": 119,
+        "year": "249",
+        "action": "고평릉 사변으로 조상 일파를 숙청하고 조위 실권 장악"
+      },
+      {
+        "rank": 177,
+        "year": "251",
+        "action": "낙양 북망산 고원릉에 안장(서진 창업의 초석)"
+      }
+    ]
+  },
+  "CAOPI": {
+    "id": "CAOPI",
+    "name": "조비",
+    "hanja": "曹丕",
+    "courtesy": "자환(子桓)",
+    "faction": "조위(曹魏)",
+    "color": "#2563eb",
+    "stops": [
+      {
+        "rank": 99,
+        "year": "187",
+        "action": "패국 초현에서 조조와 변부인의 장남으로 태어남."
+      },
+      {
+        "rank": 26,
+        "year": "197",
+        "action": "완성 변란에서 조조를 따라 간신히 위기를 벗어남."
+      },
+      {
+        "rank": 6,
+        "year": "204",
+        "action": "업성 함락 후 견씨를 맞아들이고 훗날 태자가 됨."
+      },
+      {
+        "rank": 2,
+        "year": "220",
+        "action": "허창에서 헌제의 선양을 받아 위 문황제로 즉위함."
+      },
+      {
+        "rank": 1,
+        "year": "221",
+        "action": "낙양을 도읍으로 삼고 구품관인법 등 제도 정비."
+      },
+      {
+        "rank": 98,
+        "year": "224",
+        "action": "오를 정벌하려 광릉까지 진군했으나 철군을 결정함."
+      },
+      {
+        "rank": 1,
+        "year": "226",
+        "action": "낙양 가풍전에서 붕어하며 조예에게 제위를 남김."
+      }
+    ]
+  },
+  "CAOREN": {
+    "id": "CAOREN",
+    "name": "조인",
+    "hanja": "曹仁",
+    "courtesy": "자효(子孝)",
+    "faction": "조위(曹魏)",
+    "color": "#1d4ed8",
+    "stops": [
+      {
+        "rank": 99,
+        "year": "168",
+        "action": "패국 초현에서 태어나 젊은 시절 의협심을 기름."
+      },
+      {
+        "rank": 8,
+        "year": "200",
+        "action": "관도대전에서 별동대를 이끌어 원소의 배후를 타격."
+      },
+      {
+        "rank": 10,
+        "year": "208",
+        "action": "적벽 후 강릉에서 주유와 1년간 치열하게 공방전."
+      },
+      {
+        "rank": 27,
+        "year": "211",
+        "action": "안서장군으로 동관과 위남 전선에서 마초를 견제함."
+      },
+      {
+        "rank": 26,
+        "year": "218",
+        "action": "완성에서 후음의 반란을 진압하고 남쪽을 평정함."
+      },
+      {
+        "rank": 19,
+        "year": "219",
+        "action": "관우의 수공에도 번성을 사수해 구원군까지 버팀."
+      },
+      {
+        "rank": 35,
+        "year": "223",
+        "action": "대사마로 유수구서 주환과 격돌한 뒤 그해 별세."
+      }
+    ]
+  },
+  "XIAHOUDUN": {
+    "id": "XIAHOUDUN",
+    "name": "하후돈",
+    "hanja": "夏侯惇",
+    "courtesy": "원양(元讓)",
+    "faction": "조위(曹魏)",
+    "color": "#0284c7",
+    "stops": [
+      {
+        "rank": 99,
+        "year": "190",
+        "action": "패국 초현 출신으로 조조의 거병에 가장 먼저 합류."
+      },
+      {
+        "rank": 48,
+        "year": "194",
+        "action": "복양에서 여포와 교전 중 인질 위기를 강직히 타개."
+      },
+      {
+        "rank": 37,
+        "year": "198",
+        "action": "소패 구원전에서 조성의 화살에 왼쪽 눈을 잃음."
+      },
+      {
+        "rank": 61,
+        "year": "202",
+        "action": "박망파에서 유비군을 추격하다 복병을 만나 철수함."
+      },
+      {
+        "rank": 35,
+        "year": "216",
+        "action": "동정 후 26군을 통솔해 유수구 방면 군무를 총괄함."
+      },
+      {
+        "rank": 2,
+        "year": "219",
+        "action": "허창 일대에서 조조의 총애 속 전장군으로 진수함."
+      },
+      {
+        "rank": 1,
+        "year": "220",
+        "action": "대장군에 오른 지 얼마 안 되어 낙양에서 별세함."
+      }
+    ]
+  },
+  "XIAHOUYUAN": {
+    "id": "XIAHOUYUAN",
+    "name": "하후연",
+    "hanja": "夏侯淵",
+    "courtesy": "묘재(妙才)",
+    "faction": "조위(曹魏)",
+    "color": "#3b82f6",
+    "stops": [
+      {
+        "rank": 99,
+        "year": "190",
+        "action": "패국 초현 출신으로 조조를 따라 의병을 일으킴."
+      },
+      {
+        "rank": 8,
+        "year": "200",
+        "action": "관도대전 기간 연주와 예주의 군량 수송을 책임짐."
+      },
+      {
+        "rank": 27,
+        "year": "211",
+        "action": "동관 전투에 참전한 뒤 장안에서 관중 잔당을 토벌."
+      },
+      {
+        "rank": 34,
+        "year": "214",
+        "action": "기성과 농서로 급행해 마초를 쫓고 한수군을 격파."
+      },
+      {
+        "rank": 44,
+        "year": "215",
+        "action": "한중 정벌 후 정서장군으로 양평관 일대를 수비함."
+      },
+      {
+        "rank": 20,
+        "year": "219",
+        "action": "정군산에서 황충의 기습을 받아 끝내 전사함."
+      }
+    ]
+  },
+  "ZHANGLIAO": {
+    "id": "ZHANGLIAO",
+    "name": "장료",
+    "hanja": "張遼",
+    "courtesy": "문원(文遠)",
+    "faction": "조위(曹魏)",
+    "color": "#4f46e5",
+    "stops": [
+      {
+        "rank": 188,
+        "year": "169",
+        "action": "안문군 마읍현에서 태어나 변방 무장 경력을 쌓음."
+      },
+      {
+        "rank": 17,
+        "year": "198",
+        "action": "여포 패망 후 하비에서 조조에게 투항해 중용됨."
+      },
+      {
+        "rank": 68,
+        "year": "207",
+        "action": "백랑산에서 선봉을 지휘해 오환 선우 답돈을 벰."
+      },
+      {
+        "rank": 59,
+        "year": "209",
+        "action": "잠산 천주산의 진란과 매성 반란군을 험로로 격파."
+      },
+      {
+        "rank": 15,
+        "year": "215",
+        "action": "합비 소요진에서 800기병으로 손권 대군을 기습함."
+      },
+      {
+        "rank": 35,
+        "year": "222",
+        "action": "병든 몸으로 유수구에서 오장 여범의 군대를 꺾음."
+      },
+      {
+        "rank": 98,
+        "year": "222",
+        "action": "조비의 남정을 호종한 뒤 강도에서 54세로 별세."
+      }
+    ]
+  },
+  "XUHUANG": {
+    "id": "XUHUANG",
+    "name": "서황",
+    "hanja": "徐晃",
+    "courtesy": "공명(公明)",
+    "faction": "조위(曹魏)",
+    "color": "#0369a1",
+    "stops": [
+      {
+        "rank": 105,
+        "year": "195",
+        "action": "안읍에서 헌제를 호종하다 조조 휘하로 귀부함."
+      },
+      {
+        "rank": 31,
+        "year": "200",
+        "action": "백마와 연진에서 안량·문추 격파전에 공을 세움."
+      },
+      {
+        "rank": 104,
+        "year": "211",
+        "action": "포판진 도하 기습을 건의해 마초군 측면을 돌파함."
+      },
+      {
+        "rank": 44,
+        "year": "218",
+        "action": "한중 양평관 전선에서 촉장 진식의 군대를 격퇴함."
+      },
+      {
+        "rank": 19,
+        "year": "219",
+        "action": "번성 외곽에서 관우의 포위망을 돌파해 명성을 떨침."
+      },
+      {
+        "rank": 1,
+        "year": "227",
+        "action": "명제 즉위 후 우장군으로 있다 낙양 방면서 별세."
+      }
+    ]
+  },
+  "ZHANGHE": {
+    "id": "ZHANGHE",
+    "name": "장합",
+    "hanja": "張郃",
+    "courtesy": "준예(儁乂)",
+    "faction": "조위(曹魏)",
+    "color": "#1e40af",
+    "stops": [
+      {
+        "rank": 78,
+        "year": "191",
+        "action": "한복 멸망 후 신도 일대에서 원소 휘하에 합류함."
+      },
+      {
+        "rank": 81,
+        "year": "200",
+        "action": "오소 피습 때 원소군을 떠나 관도에서 조조에 투항."
+      },
+      {
+        "rank": 125,
+        "year": "215",
+        "action": "탕거에서 장비와 대치하며 파서 백성을 이주시킴."
+      },
+      {
+        "rank": 20,
+        "year": "219",
+        "action": "하후연 전사 후 군심을 수습해 한중 철수를 이끎."
+      },
+      {
+        "rank": 14,
+        "year": "228",
+        "action": "제갈량의 1차 북벌 당시 가정에서 마속을 대파함."
+      },
+      {
+        "rank": 29,
+        "year": "231",
+        "action": "4차 북벌에 맞서 기산 방면으로 촉군을 추격함."
+      },
+      {
+        "rank": 74,
+        "year": "231",
+        "action": "촉군의 복병이 매복한 목문도에서 화살 맞아 전사."
+      }
+    ]
+  },
+  "YUEJIN": {
+    "id": "YUEJIN",
+    "name": "악진",
+    "hanja": "樂進",
+    "courtesy": "문겸(文謙)",
+    "faction": "조위(曹魏)",
+    "color": "#3730a3",
+    "stops": [
+      {
+        "rank": 48,
+        "year": "194",
+        "action": "복양에서 여포와 교전하며 선봉에 서서 돌격함."
+      },
+      {
+        "rank": 17,
+        "year": "198",
+        "action": "하비 전투에서 여포군을 꺾고 장패 등을 토벌함."
+      },
+      {
+        "rank": 81,
+        "year": "200",
+        "action": "관도·오소에서 원소군 보급대를 기습해 순우경을 벰."
+      },
+      {
+        "rank": 70,
+        "year": "205",
+        "action": "남피 공략 때 원담을 상대로 가장 먼저 성에 오름."
+      },
+      {
+        "rank": 10,
+        "year": "208",
+        "action": "양양과 강릉 방면에 주둔하며 관우의 북상을 저지."
+      },
+      {
+        "rank": 15,
+        "year": "215",
+        "action": "합비를 수비해 손권군을 물리친 뒤 218년 별세."
+      }
+    ]
+  },
+  "YUJIN": {
+    "id": "YUJIN",
+    "name": "우금",
+    "hanja": "于禁",
+    "courtesy": "문칙(文則)",
+    "faction": "조위(曹魏)",
+    "color": "#0284c7",
+    "stops": [
+      {
+        "rank": 150,
+        "year": "192",
+        "action": "태산 거평 출신으로 포신 사후 조조에게 발탁됨."
+      },
+      {
+        "rank": 26,
+        "year": "197",
+        "action": "완성 변란에서 패잔병을 규합해 조조를 호위함."
+      },
+      {
+        "rank": 32,
+        "year": "200",
+        "action": "연진에서 원소군 별동대를 막아내고 관도를 수비."
+      },
+      {
+        "rank": 152,
+        "year": "206",
+        "action": "창읍에서 모반한 옛 동료 창희를 규율대로 처단."
+      },
+      {
+        "rank": 19,
+        "year": "219",
+        "action": "번성 구원 중 한수 범람으로 대패해 관우에 투항."
+      },
+      {
+        "rank": 6,
+        "year": "221",
+        "action": "오에서 송환된 뒤 업성 고릉 벽화를 보고 병사함."
+      }
+    ]
+  },
+  "CAOHONG": {
+    "id": "CAOHONG",
+    "name": "조홍",
+    "hanja": "曹洪",
+    "courtesy": "자렴(子廉)",
+    "faction": "조위(曹魏)",
+    "color": "#3b82f6",
+    "stops": [
+      {
+        "rank": 99,
+        "year": "190",
+        "action": "패국 초현 출신으로 조조의 거병에 종제로 합류."
+      },
+      {
+        "rank": 139,
+        "year": "190",
+        "action": "형양 패전 때 자신의 말을 조조에게 내어 구출함."
+      },
+      {
+        "rank": 48,
+        "year": "194",
+        "action": "대기근 속 복양과 동평에서 군량을 모아 지원함."
+      },
+      {
+        "rank": 27,
+        "year": "211",
+        "action": "동관 수비를 맡았다가 마초에게 잠시 내주고 고전."
+      },
+      {
+        "rank": 156,
+        "year": "218",
+        "action": "하변에서 오란과 장비군을 격퇴해 한중 측면 방어."
+      },
+      {
+        "rank": 1,
+        "year": "232",
+        "action": "명제 때 표기장군으로 복귀한 뒤 낙양에서 별세."
+      }
+    ]
+  },
+  "XUNYU": {
+    "id": "XUNYU",
+    "name": "순욱",
+    "hanja": "荀彧",
+    "courtesy": "문약(文若)",
+    "faction": "조위(曹魏)",
+    "color": "#2563eb",
+    "stops": [
+      {
+        "rank": 143,
+        "year": "163",
+        "action": "영천군 영음현에서 태어나 왕좌지재로 명성을 얻음."
+      },
+      {
+        "rank": 1,
+        "year": "189",
+        "action": "수궁령으로 출사했으나 동탁 전횡을 피해 관직을 사양."
+      },
+      {
+        "rank": 78,
+        "year": "191",
+        "action": "기주에서 원소를 따랐으나 큰일 불가함을 보고 떠남."
+      },
+      {
+        "rank": 88,
+        "year": "194",
+        "action": "여포 기습 속 정욱과 함께 연주 3성을 끝까지 사수."
+      },
+      {
+        "rank": 2,
+        "year": "196",
+        "action": "헌제를 허도로 천도하도록 건의해 조조의 대업을 정초."
+      },
+      {
+        "rank": 8,
+        "year": "200",
+        "action": "허도를 지키며 조조에게 지구전을 권해 대승을 뒷받침."
+      },
+      {
+        "rank": 33,
+        "year": "212",
+        "action": "위공 책봉에 반대한 뒤 동남 원정 중 수춘에서 별세."
+      }
+    ]
+  },
+  "XUNYOU": {
+    "id": "XUNYOU",
+    "name": "순유",
+    "hanja": "荀攸",
+    "courtesy": "공달(公達)",
+    "faction": "조위(曹魏)",
+    "color": "#1d4ed8",
+    "stops": [
+      {
+        "rank": 143,
+        "year": "157",
+        "action": "영천 명문 순씨 가문에서 태어나 일찍 총명함을 떨침."
+      },
+      {
+        "rank": 1,
+        "year": "189",
+        "action": "황문시랑으로 재직하며 동탁 암살을 꾀하다 투옥됨."
+      },
+      {
+        "rank": 2,
+        "year": "196",
+        "action": "조조 부름을 받고 상서가 되어 핵심 모주로 중용됨."
+      },
+      {
+        "rank": 17,
+        "year": "198",
+        "action": "하비 수공 계책으로 여포를 생포하는 데 결정적 공헌."
+      },
+      {
+        "rank": 31,
+        "year": "200",
+        "action": "성동격서 계책으로 안량과 문추를 연달아 격파하게 함."
+      },
+      {
+        "rank": 8,
+        "year": "200",
+        "action": "허유 귀순을 적극 지지해 오소 기습의 승기를 이끌어냄."
+      },
+      {
+        "rank": 6,
+        "year": "204",
+        "action": "업성 포위전에 참전해 하북 평정에 기여, 상서령 역임."
+      },
+      {
+        "rank": 35,
+        "year": "214",
+        "action": "손권 정벌 원정에 종군하던 중 병세가 악화되어 별세."
+      }
+    ]
+  },
+  "GUOJIA": {
+    "id": "GUOJIA",
+    "name": "곽가",
+    "hanja": "郭嘉",
+    "courtesy": "봉효(奉孝)",
+    "faction": "조위(曹魏)",
+    "color": "#0284c7",
+    "stops": [
+      {
+        "rank": 143,
+        "year": "170",
+        "action": "영천군 양적현에서 태어나 청년기부터 지략을 닦음."
+      },
+      {
+        "rank": 78,
+        "year": "191",
+        "action": "기주의 원소를 찾아갔으나 그 한계를 보고 곧바로 떠남."
+      },
+      {
+        "rank": 2,
+        "year": "196",
+        "action": "순욱의 천거로 조조를 만나 십승십패론으로 크게 신임."
+      },
+      {
+        "rank": 17,
+        "year": "198",
+        "action": "지친 군사를 독려하고 수공을 지지해 여포 생포에 일조."
+      },
+      {
+        "rank": 8,
+        "year": "200",
+        "action": "원소와 대치 중 강동의 손책이 급사할 것을 정확히 예견."
+      },
+      {
+        "rank": 70,
+        "year": "205",
+        "action": "원담과 원상의 내분을 유도해 하북을 신속히 평정함."
+      },
+      {
+        "rank": 68,
+        "year": "207",
+        "action": "오환 원정 기습을 진언해 대승했으나 귀환 중 병사함."
+      }
+    ]
+  },
+  "JIAXU": {
+    "id": "JIAXU",
+    "name": "가후",
+    "hanja": "賈詡",
+    "courtesy": "문화(文和)",
+    "faction": "조위(曹魏)",
+    "color": "#3b82f6",
+    "stops": [
+      {
+        "rank": 64,
+        "year": "147",
+        "action": "무위군 고장현에서 태어나 난세에 처신과 지략을 연마."
+      },
+      {
+        "rank": 3,
+        "year": "192",
+        "action": "이각·곽사에게 장안 역공을 진언해 한 조정을 뒤흔듦."
+      },
+      {
+        "rank": 26,
+        "year": "197",
+        "action": "장수 책사로 완성 전투에서 조조군에 치명타를 안김."
+      },
+      {
+        "rank": 8,
+        "year": "200",
+        "action": "장수에게 조조 귀순을 권해 대업을 돕고 도정후에 봉해짐."
+      },
+      {
+        "rank": 10,
+        "year": "208",
+        "action": "강릉 점령 후 남하를 만류했으나 받아들여지지 못함."
+      },
+      {
+        "rank": 27,
+        "year": "211",
+        "action": "마초·한수 연합군을 이간계로 분열시켜 위남 대승 주도."
+      },
+      {
+        "rank": 6,
+        "year": "217",
+        "action": "원소·유표 부자를 언급해 조비를 세자로 정하게 만듦."
+      },
+      {
+        "rank": 1,
+        "year": "223",
+        "action": "조비 즉위 후 태위에 올랐으며 77세로 낙양에서 별세."
+      }
+    ]
+  },
+  "CHENGYU": {
+    "id": "CHENGYU",
+    "name": "정욱",
+    "hanja": "程昱",
+    "courtesy": "중덕(仲德)",
+    "faction": "조위(曹魏)",
+    "color": "#4f46e5",
+    "stops": [
+      {
+        "rank": 87,
+        "year": "141",
+        "action": "동군 동아현에서 태어나 황건적 난 때 향리를 지켜냄."
+      },
+      {
+        "rank": 88,
+        "year": "194",
+        "action": "여포 침공 때 순욱과 견성·범·동아 3성을 끝까지 사수."
+      },
+      {
+        "rank": 2,
+        "year": "196",
+        "action": "헌제를 모신 뒤 상서가 되어 조조의 핵심 참모로 활약."
+      },
+      {
+        "rank": 82,
+        "year": "201",
+        "action": "견성 수비와 원소 견제 공으로 분무장군에 발탁됨."
+      },
+      {
+        "rank": 10,
+        "year": "208",
+        "action": "형주 평정 후 손권 동맹 가능성을 경고하며 경계함."
+      },
+      {
+        "rank": 27,
+        "year": "211",
+        "action": "마초·한수의 강화를 늦추는 전략으로 토벌을 지원함."
+      },
+      {
+        "rank": 1,
+        "year": "220",
+        "action": "조비 즉위 후 위위·안향후에 올랐으나 그해 80세로 별세."
+      }
+    ]
+  },
+  "DIANWEI": {
+    "id": "DIANWEI",
+    "name": "전위",
+    "hanja": "典韋",
+    "courtesy": "미상",
+    "faction": "조위(曹魏)",
+    "color": "#0369a1",
+    "stops": [
+      {
+        "rank": 49,
+        "year": "189",
+        "action": "진류군 기오현 출신으로 괴력을 지녀 협객으로 이름 떨침."
+      },
+      {
+        "rank": 192,
+        "year": "190",
+        "action": "원수를 갚아준 뒤 추격을 물리쳐 세상에 용맹을 알림."
+      },
+      {
+        "rank": 183,
+        "year": "193",
+        "action": "하후돈의 추천으로 조조 휘하에 들어가 사마로 발탁됨."
+      },
+      {
+        "rank": 48,
+        "year": "194",
+        "action": "여포와의 복양 혈전에서 큰 깃발을 들고 조조를 구출함."
+      },
+      {
+        "rank": 26,
+        "year": "197",
+        "action": "장수 기습 때 문 앞을 홀로 막아서다 조조를 살리고 전사."
+      }
+    ]
+  },
+  "XUCHU": {
+    "id": "XUCHU",
+    "name": "허저",
+    "hanja": "許褚",
+    "courtesy": "중강(仲康)",
+    "faction": "조위(曹魏)",
+    "color": "#1e40af",
+    "stops": [
+      {
+        "rank": 99,
+        "year": "193",
+        "action": "초현에서 일족 수천을 규합해 도적을 막아내며 자립함."
+      },
+      {
+        "rank": 142,
+        "year": "197",
+        "action": "갈피에서 조조를 만나 호위로 발탁되어 호치라 불림."
+      },
+      {
+        "rank": 8,
+        "year": "200",
+        "action": "서타 등의 암살 음모를 막아내고 조조의 신변을 완벽 보호."
+      },
+      {
+        "rank": 6,
+        "year": "204",
+        "action": "업성 포위전에서 분전한 공로로 관내후 작위를 하사받음."
+      },
+      {
+        "rank": 27,
+        "year": "211",
+        "action": "도하 기습 때 안장으로 화살을 막아 조조를 구해냄."
+      },
+      {
+        "rank": 11,
+        "year": "215",
+        "action": "한중·익주 방면 원정에 종군해 무위장군으로 중임 수행."
+      },
+      {
+        "rank": 1,
+        "year": "230",
+        "action": "조비·조예까지 세 황제를 호위한 뒤 낙양에서 생을 마침."
+      }
+    ]
+  },
+  "PANGDE": {
+    "id": "PANGDE",
+    "name": "방덕",
+    "hanja": "龐德",
+    "courtesy": "영명(令明)",
+    "faction": "조위(曹魏)",
+    "color": "#3730a3",
+    "stops": [
+      {
+        "rank": 155,
+        "year": "192",
+        "action": "양주 남안군 원도현 출신으로 마등·마초 부자를 따름."
+      },
+      {
+        "rank": 134,
+        "year": "202",
+        "action": "곽원·고간 토벌전에서 직접 적장 곽원의 목을 베어냄."
+      },
+      {
+        "rank": 27,
+        "year": "211",
+        "action": "마초와 함께 동관에서 조조군과 치열한 공방전을 치름."
+      },
+      {
+        "rank": 11,
+        "year": "215",
+        "action": "장로가 항복할 때 한중에서 조조에게 귀순해 장군이 됨."
+      },
+      {
+        "rank": 26,
+        "year": "219",
+        "action": "조인을 도와 완성에서 반란한 후음·위개를 토벌·참수함."
+      },
+      {
+        "rank": 19,
+        "year": "219",
+        "action": "관우 수공에 패해 생포됐으나 항복을 거부하고 장렬히 순절."
+      }
+    ]
+  },
+  "CAOZHI": {
+    "id": "CAOZHI",
+    "name": "조식",
+    "hanja": "曹植",
+    "courtesy": "자건(子建)",
+    "faction": "조위(曹魏)",
+    "color": "#2563eb",
+    "stops": [
+      {
+        "rank": 88,
+        "year": "192",
+        "action": "조조의 셋째 아들로 견성에서 태어나 문재가 일찍 드러남."
+      },
+      {
+        "rank": 6,
+        "year": "211",
+        "action": "평원후로 봉해져 업성 문단의 중심에서 건안문학을 꽃피움."
+      },
+      {
+        "rank": 151,
+        "year": "214",
+        "action": "임치후로 봉해졌으나 후계 다툼 끝에 조비에게 밀려남."
+      },
+      {
+        "rank": 88,
+        "year": "221",
+        "action": "조비 즉위 후 견성후로 좌천되며 고난의 유랑이 시작됨."
+      },
+      {
+        "rank": 1,
+        "year": "222",
+        "action": "낙양 조현 후 귀환길 낙수에서 명작 낙신부를 집필함."
+      },
+      {
+        "rank": 87,
+        "year": "229",
+        "action": "동아왕으로 옮겨져 어산에서 불교 음악과 시에 몰두함."
+      },
+      {
+        "rank": 179,
+        "year": "232",
+        "action": "진왕으로 봉해졌으나 울분을 삼키다 41세에 병사함."
+      }
+    ]
+  },
+  "CAORUI": {
+    "id": "CAORUI",
+    "name": "조예",
+    "hanja": "曹叡",
+    "courtesy": "원중(元仲)",
+    "faction": "조위(曹魏)",
+    "color": "#1d4ed8",
+    "stops": [
+      {
+        "rank": 6,
+        "year": "204",
+        "action": "조비와 문소황후 견씨의 장남으로 업성에서 태어남."
+      },
+      {
+        "rank": 2,
+        "year": "222",
+        "action": "평원왕에 봉해지며 조비의 신뢰 속에 후계 기반을 다짐."
+      },
+      {
+        "rank": 98,
+        "year": "224",
+        "action": "부황 조비의 오나라 광릉 정벌에 수행하며 정무를 익힘."
+      },
+      {
+        "rank": 1,
+        "year": "226",
+        "action": "조비 붕어 후 위 명제로 즉위해 서부·동부 전선을 통할."
+      },
+      {
+        "rank": 2,
+        "year": "234",
+        "action": "손권의 합비 공세를 막고자 허창까지 친정해 전선을 지휘."
+      },
+      {
+        "rank": 1,
+        "year": "239",
+        "action": "궁궐 조영과 사마의·조상 탁고를 남기고 36세에 붕어함."
+      }
+    ]
+  },
+  "CAOZHEN": {
+    "id": "CAOZHEN",
+    "name": "조진",
+    "hanja": "曹眞",
+    "courtesy": "자단(子丹)",
+    "faction": "조위(曹魏)",
+    "color": "#4f46e5",
+    "stops": [
+      {
+        "rank": 99,
+        "year": "185",
+        "action": "예주 패국 초현 일가에서 태어나 일찍이 조조의 총애를 받음"
+      },
+      {
+        "rank": 44,
+        "year": "218",
+        "action": "조홍과 함께 양평관에서 오란·장비 군을 물리치고 공을 세움"
+      },
+      {
+        "rank": 64,
+        "year": "221",
+        "action": "주천·장액 일대 반란을 평정하여 서량 지역의 안정을 도모함"
+      },
+      {
+        "rank": 10,
+        "year": "222",
+        "action": "강릉 중주에서 오군을 격파하고 포위전을 이끌어 공훈을 세움"
+      },
+      {
+        "rank": 14,
+        "year": "228",
+        "action": "제갈량 1차 북벌 당시 장합을 보내 가정에서 마속을 격파함"
+      },
+      {
+        "rank": 111,
+        "year": "230",
+        "action": "장안에서 자오도로 촉을 공격했으나 장마가 길어져 회군함"
+      },
+      {
+        "rank": 1,
+        "year": "231",
+        "action": "대사마로 귀환한 뒤 병세가 악화되어 낙양에서 생을 마감함"
+      }
+    ]
+  },
+  "CAOXIU": {
+    "id": "CAOXIU",
+    "name": "조휴",
+    "hanja": "曹休",
+    "courtesy": "문열(文烈)",
+    "faction": "조위(曹魏)",
+    "color": "#6366f1",
+    "stops": [
+      {
+        "rank": 99,
+        "year": "190",
+        "action": "조조의 족자로 전란을 피해 다니다가 조조에게 합류해 중용됨"
+      },
+      {
+        "rank": 156,
+        "year": "218",
+        "action": "하변에서 유비의 동진 기도를 간파해 오란·장비 군을 격퇴함"
+      },
+      {
+        "rank": 15,
+        "year": "220",
+        "action": "정동장군으로 합비 방면 양주 전선을 총괄하며 오를 저지함"
+      },
+      {
+        "rank": 35,
+        "year": "222",
+        "action": "삼로 남정에서 동구·유수 방면으로 출전해 오 수군과 격전함"
+      },
+      {
+        "rank": 58,
+        "year": "228",
+        "action": "주방의 거짓 항복에 속아 석정으로 깊숙이 들어가 크게 패함"
+      },
+      {
+        "rank": 1,
+        "year": "228",
+        "action": "석정 패전의 울분 속에 등창이 악화되어 낙양에서 사망함"
+      }
+    ]
+  },
+  "DENGAI": {
+    "id": "DENGAI",
+    "name": "등애",
+    "hanja": "鄧艾",
+    "courtesy": "사재(士載)",
+    "faction": "조위(曹魏)",
+    "color": "#2563eb",
+    "stops": [
+      {
+        "rank": 26,
+        "year": "197",
+        "action": "남양군 극양현 일대에서 태어나 어려운 유년 시절을 보냄"
+      },
+      {
+        "rank": 147,
+        "year": "241",
+        "action": "회남 작피 일대 수리·둔전책을 건의해 군량 기반을 확립함"
+      },
+      {
+        "rank": 114,
+        "year": "249",
+        "action": "곡성(우두산)에서 보급로를 끊어 강유의 북벌군을 격퇴함"
+      },
+      {
+        "rank": 75,
+        "year": "255",
+        "action": "도서 패전 직후 적도로 급파되어 강유의 포위 공세를 저지함"
+      },
+      {
+        "rank": 116,
+        "year": "256",
+        "action": "단곡에서 강유 군을 대파하고 서북 방어선을 공고히 함"
+      },
+      {
+        "rank": 62,
+        "year": "263",
+        "action": "험준한 음평도를 뚫고 700리 무인지경을 우회 돌파함"
+      },
+      {
+        "rank": 121,
+        "year": "263",
+        "action": "강유관에 기습 출현하여 수장 마막의 항복을 받아냄"
+      },
+      {
+        "rank": 4,
+        "year": "263",
+        "action": "면죽 승전 직후 성도에 입성해 유선의 항복을 접수함"
+      },
+      {
+        "rank": 46,
+        "year": "264",
+        "action": "종회의 모함으로 압송되던 중 면죽에서 전속군에게 피살됨"
+      }
+    ]
+  },
+  "ZHONGHUI": {
+    "id": "ZHONGHUI",
+    "name": "종회",
+    "hanja": "鍾會",
+    "courtesy": "사계(士季)",
+    "faction": "조위(曹魏)",
+    "color": "#1d4ed8",
+    "stops": [
+      {
+        "rank": 143,
+        "year": "225",
+        "action": "영천 장사 출신 명문가 종요의 막내아들로 태어남"
+      },
+      {
+        "rank": 33,
+        "year": "257",
+        "action": "제갈탄 반란 당시 위장 서신으로 수춘 함락에 결정 기여함"
+      },
+      {
+        "rank": 11,
+        "year": "263",
+        "action": "진서장군으로 촉 정벌 주력군을 이끌고 한중으로 진격함"
+      },
+      {
+        "rank": 44,
+        "year": "263",
+        "action": "한성·낙성을 포위한 뒤 양평관을 돌파해 남으로 진군함"
+      },
+      {
+        "rank": 28,
+        "year": "263",
+        "action": "검각에서 강유 주력군과 치열하게 대치하며 교착전을 벌임"
+      },
+      {
+        "rank": 4,
+        "year": "264",
+        "action": "강유와 손잡고 성도에서 반란을 꾀하다 난군 속에 피살됨"
+      }
+    ]
+  },
+  "SIMASHI": {
+    "id": "SIMASHI",
+    "name": "사마사",
+    "hanja": "司馬師",
+    "courtesy": "자원(子元)",
+    "faction": "조위(曹魏)",
+    "color": "#0284c7",
+    "stops": [
+      {
+        "rank": 50,
+        "year": "208",
+        "action": "하내군 온현 명문 사마씨 가문에서 사마의의 장남으로 출생함"
+      },
+      {
+        "rank": 119,
+        "year": "249",
+        "action": "고평릉 정변에서 결사대를 지휘해 낙양 장악에 기여함"
+      },
+      {
+        "rank": 131,
+        "year": "252",
+        "action": "대장군으로 오를 공격했으나 동흥에서 제갈각에게 패배함"
+      },
+      {
+        "rank": 1,
+        "year": "254",
+        "action": "조방을 폐위하고 조모를 옹립하며 낙양 조정 실권을 장악함"
+      },
+      {
+        "rank": 33,
+        "year": "255",
+        "action": "관구검·문흠 반란을 진압하고자 수춘 방면으로 친정함"
+      },
+      {
+        "rank": 2,
+        "year": "255",
+        "action": "반란 진압 후 악화된 눈병으로 허창에서 생을 마감함"
+      }
+    ]
+  },
+  "SIMAZHAO": {
+    "id": "SIMAZHAO",
+    "name": "사마소",
+    "hanja": "司馬昭",
+    "courtesy": "자상(子上)",
+    "faction": "조위(曹魏)",
+    "color": "#3730a3",
+    "stops": [
+      {
+        "rank": 50,
+        "year": "211",
+        "action": "하내군 온현 사마의의 차남으로 태어나 일찍 군정에 참여함"
+      },
+      {
+        "rank": 112,
+        "year": "244",
+        "action": "조상과 한중 흥세산 방면 촉 정벌전에 참전했으나 철수함"
+      },
+      {
+        "rank": 119,
+        "year": "249",
+        "action": "고평릉 정변에 가담해 조상 일파를 제거하고 권력을 굳힘"
+      },
+      {
+        "rank": 33,
+        "year": "257",
+        "action": "수춘에서 일어난 제갈탄의 반란을 직접 포위 진압함"
+      },
+      {
+        "rank": 1,
+        "year": "260",
+        "action": "낙양에서 조모가 피살된 뒤 조환을 옹립하며 권력을 독점함"
+      },
+      {
+        "rank": 1,
+        "year": "263",
+        "action": "낙양에서 등애·종회를 파견해 촉한을 멸하고 진공에 오름"
+      },
+      {
+        "rank": 1,
+        "year": "265",
+        "action": "진왕에 오른 뒤 선양을 앞두고 낙양에서 병으로 세상을 떠남"
+      }
+    ]
+  },
+  "SIMAYAN": {
+    "id": "SIMAYAN",
+    "name": "사마염",
+    "hanja": "司馬炎",
+    "courtesy": "안세(安世)",
+    "faction": "조위(曹魏)",
+    "color": "#4338ca",
+    "stops": [
+      {
+        "rank": 50,
+        "year": "236",
+        "action": "하내군 온현 본적 가문에서 사마소의 장남으로 태어남"
+      },
+      {
+        "rank": 1,
+        "year": "265",
+        "action": "위 원제의 선양을 받아 낙양에서 서진 초대 황제로 즉위함"
+      },
+      {
+        "rank": 1,
+        "year": "279",
+        "action": "오나라 정벌을 결단하고 낙양에서 육로 대군 출정을 명함"
+      },
+      {
+        "rank": 36,
+        "year": "280",
+        "action": "왕준 수군이 무창을 돌파하며 장강 하류 총공세에 돌입함"
+      },
+      {
+        "rank": 5,
+        "year": "280",
+        "action": "오 말제 손호가 건업에서 항복해 삼국 분열이 종식됨"
+      },
+      {
+        "rank": 1,
+        "year": "290",
+        "action": "태강지치를 이룬 뒤 낙양에서 붕어해 서진 제위를 물려줌"
+      }
+    ]
+  },
+  "YANGHU": {
+    "id": "YANGHU",
+    "name": "양호",
+    "hanja": "羊祜",
+    "courtesy": "숙자(叔子)",
+    "faction": "조위(曹魏)",
+    "color": "#4f46e5",
+    "stops": [
+      {
+        "rank": 150,
+        "year": "221",
+        "action": "태산군 남성현 명문 양씨 가문에서 채옹의 외손자로 태어남"
+      },
+      {
+        "rank": 1,
+        "year": "265",
+        "action": "서진 개국에 공을 세워 낙양에서 중군장군 등 중책을 맡음"
+      },
+      {
+        "rank": 9,
+        "year": "269",
+        "action": "양양에 주둔하며 형주 군정을 맡아 대오 회유책을 펼침"
+      },
+      {
+        "rank": 133,
+        "year": "272",
+        "action": "보천의 귀순에 호응해 서릉을 구원했으나 육항에게 막힘"
+      },
+      {
+        "rank": 1,
+        "year": "278",
+        "action": "병이 깊어지자 두예를 후임으로 천거한 뒤 낙양에서 별세함"
+      }
+    ]
+  },
+  "DUYU": {
+    "id": "DUYU",
+    "name": "두예",
+    "hanja": "杜預",
+    "courtesy": "원개(元凱)",
+    "faction": "조위(曹魏)",
+    "color": "#6366f1",
+    "stops": [
+      {
+        "rank": 3,
+        "year": "222",
+        "action": "경조윤 두릉현(장안 인근) 명문가에서 태어나 학문을 익힘"
+      },
+      {
+        "rank": 118,
+        "year": "274",
+        "action": "맹진 일대에 황하 부교 가설을 주도해 공학 재능을 떨침"
+      },
+      {
+        "rank": 9,
+        "year": "278",
+        "action": "양호의 천거로 양양에서 형주 군무를 총괄하며 오 정벌을 대비함"
+      },
+      {
+        "rank": 10,
+        "year": "280",
+        "action": "파죽지세의 기세로 강릉을 점령해 오의 방어선을 무너뜨림"
+      },
+      {
+        "rank": 5,
+        "year": "280",
+        "action": "왕준 등과 연계한 공세로 건업 함락과 오 멸망을 이끌어냄"
+      },
+      {
+        "rank": 26,
+        "year": "285",
+        "action": "남양 일대 등현을 지나던 중 병세가 악화되어 생을 마감함"
+      }
+    ]
+  },
+  "ZHANGFEI": {
+    "id": "ZHANGFEI",
+    "name": "장비",
+    "hanja": "張飛",
+    "courtesy": "익덕(翼德)",
+    "faction": "촉한(蜀漢)",
+    "color": "#10b981",
+    "stops": [
+      {
+        "rank": 100,
+        "year": "184",
+        "action": "탁군 출신으로 유비·관우와 함께 의병을 일으켜 황건적 토벌에 나섬."
+      },
+      {
+        "rank": 37,
+        "year": "194",
+        "action": "유비를 따라 서주 일대 소패에 주둔하며 여포·원술과 세력을 겨룸."
+      },
+      {
+        "rank": 17,
+        "year": "196",
+        "action": "여포에게 하비를 빼앗긴 뒤 유비와 함께 재기를 도모하며 고전함."
+      },
+      {
+        "rank": 18,
+        "year": "208",
+        "action": "당양 장판교에서 기병 20여 기로 조조의 추격군을 막아 유비를 구함."
+      },
+      {
+        "rank": 123,
+        "year": "214",
+        "action": "익주 진공 중 강주에서 엄안을 생포·예우하여 파군을 평정함."
+      },
+      {
+        "rank": 125,
+        "year": "215",
+        "action": "탕거에서 위나라 장합의 군세를 대파하여 파서 방어선을 지켜냄."
+      },
+      {
+        "rank": 4,
+        "year": "221",
+        "action": "유비 즉위 후 거기장군·사례교위에 올라 서향후에 책봉됨."
+      },
+      {
+        "rank": 124,
+        "year": "221",
+        "action": "오나라 정벌 출병을 준비하던 낭중에서 부하 장달·범강에게 피살됨."
+      }
+    ]
+  },
+  "ZHAOYUN": {
+    "id": "ZHAOYUN",
+    "name": "조운",
+    "hanja": "趙雲",
+    "courtesy": "자룡(子龍)",
+    "faction": "촉한(蜀漢)",
+    "color": "#059669",
+    "stops": [
+      {
+        "rank": 102,
+        "year": "191",
+        "action": "상산 진정 출신으로 의병을 이끌고 공손찬에 이어 유비를 섬김."
+      },
+      {
+        "rank": 18,
+        "year": "208",
+        "action": "장판 난전 속에 뛰어들어 감부인과 어린 유선을 무사히 구출함."
+      },
+      {
+        "rank": 91,
+        "year": "209",
+        "action": "유비의 남군 영입 후 유영장군으로서 공안 내정을 맡아 치안을 지킴."
+      },
+      {
+        "rank": 123,
+        "year": "214",
+        "action": "제갈량·장비와 함께 장강을 거슬러 강주에서 익주로 진격함."
+      },
+      {
+        "rank": 126,
+        "year": "219",
+        "action": "한수에서 소수 병력으로 조조군을 막아내고 공영계로 적을 물리침."
+      },
+      {
+        "rank": 110,
+        "year": "228",
+        "action": "제1차 북벌에서 기곡 별동대를 이끌고 조진군을 견제하며 온전히 철수함."
+      },
+      {
+        "rank": 4,
+        "year": "229",
+        "action": "북벌 복귀 후 성도에서 병사하였으며 훗날 순평후에 추시됨."
+      }
+    ]
+  },
+  "MACHAO": {
+    "id": "MACHAO",
+    "name": "마초",
+    "hanja": "馬超",
+    "courtesy": "맹기(孟起)",
+    "faction": "촉한(蜀漢)",
+    "color": "#0d9488",
+    "stops": [
+      {
+        "rank": 64,
+        "year": "208",
+        "action": "부친 마등의 입조 후 서량의 관중 제후군을 통솔하는 핵심이 됨."
+      },
+      {
+        "rank": 27,
+        "year": "211",
+        "action": "한수 등과 연합하여 동관에 집결해 조조의 서진군과 대치함."
+      },
+      {
+        "rank": 104,
+        "year": "211",
+        "action": "위수 남북에서 조조군과 격전을 벌였으나 이간책에 휘말려 패배함."
+      },
+      {
+        "rank": 34,
+        "year": "213",
+        "action": "기성을 공략해 위강을 죽였으나 양부 등의 반격으로 밀려남."
+      },
+      {
+        "rank": 11,
+        "year": "214",
+        "action": "한중의 장로에게 잠시 의탁했다가 유비의 초빙에 응해 귀순함."
+      },
+      {
+        "rank": 4,
+        "year": "214",
+        "action": "성도 포위전에 가담해 위압을 떨치며 유장의 항복을 이끌어냄."
+      },
+      {
+        "rank": 156,
+        "year": "217",
+        "action": "한중 공방전 때 장비 등과 함께 무도 하변에서 조조군을 견제함."
+      },
+      {
+        "rank": 4,
+        "year": "222",
+        "action": "표기장군 겸 양향후로 촉한에 봉사하다 성도에서 병으로 별세함."
+      }
+    ]
+  },
+  "HUANGZHONG": {
+    "id": "HUANGZHONG",
+    "name": "황충",
+    "hanja": "黃忠",
+    "courtesy": "한승(漢升)",
+    "faction": "촉한(蜀漢)",
+    "color": "#16a34a",
+    "stops": [
+      {
+        "rank": 26,
+        "year": "192",
+        "action": "남양 출신으로 유표 휘하 중랑장이 되어 형주 방어에 힘씀."
+      },
+      {
+        "rank": 54,
+        "year": "209",
+        "action": "장사 태수 한현 아래에서 지키다가 유비의 남방 평정 때 귀순함."
+      },
+      {
+        "rank": 63,
+        "year": "212",
+        "action": "유비의 입촉전에 참전해 부성에서 앞장서 돌격하며 전공을 세움."
+      },
+      {
+        "rank": 4,
+        "year": "214",
+        "action": "익주 평정 후 토로장군에 임명되어 촉한 핵심 무장으로 자리잡음."
+      },
+      {
+        "rank": 20,
+        "year": "219",
+        "action": "정군산에서 기습 돌격하여 위나라 명장 하후연을 참살하는 대승을 거둠."
+      },
+      {
+        "rank": 11,
+        "year": "219",
+        "action": "한중 평정의 일등공신으로 후장군에 오르고 관내후에 봉해짐."
+      },
+      {
+        "rank": 4,
+        "year": "220",
+        "action": "이듬해인 건안 25년 성도에서 병사하였으며 훗날 강후로 추시됨."
+      }
+    ]
+  },
+  "WEIYAN": {
+    "id": "WEIYAN",
+    "name": "위연",
+    "hanja": "魏延",
+    "courtesy": "문장(文長)",
+    "faction": "촉한(蜀漢)",
+    "color": "#14b8a6",
+    "stops": [
+      {
+        "rank": 26,
+        "year": "209",
+        "action": "남양 의양 출신의 부곡으로 유비를 따라 입촉전에 종군함."
+      },
+      {
+        "rank": 43,
+        "year": "213",
+        "action": "익주 공략전에서 여러 차례 전선을 돌파해 아문장군으로 승진함."
+      },
+      {
+        "rank": 11,
+        "year": "219",
+        "action": "유비의 파격적 발탁으로 한중태수 겸 독한중 진원장군에 임명됨."
+      },
+      {
+        "rank": 111,
+        "year": "228",
+        "action": "북벌 당시 자오곡 기습으로 장안을 치자고 건의했으나 기각됨."
+      },
+      {
+        "rank": 29,
+        "year": "230",
+        "action": "기산 방면 강중으로 진출해 양계에서 위나라 곽회·비요군을 격파함."
+      },
+      {
+        "rank": 12,
+        "year": "234",
+        "action": "제갈량 서거 후 철군을 둘러싸고 양의와 충돌하여 갈등이 폭발함."
+      },
+      {
+        "rank": 11,
+        "year": "234",
+        "action": "남정으로 퇴각하던 중 마대의 추격을 받아 참살되고 삼족이 멸함."
+      }
+    ]
+  },
+  "JIANGWEI": {
+    "id": "JIANGWEI",
+    "name": "강유",
+    "hanja": "姜維",
+    "courtesy": "백약(伯約)",
+    "faction": "촉한(蜀漢)",
+    "color": "#047857",
+    "stops": [
+      {
+        "rank": 34,
+        "year": "228",
+        "action": "천수 기성 출신으로 제1차 북벌 중 제갈량에게 투항해 중용됨."
+      },
+      {
+        "rank": 4,
+        "year": "234",
+        "action": "제갈량 사후 성도로 돌아와 보군장군·대장군을 거쳐 군권을 승계함."
+      },
+      {
+        "rank": 75,
+        "year": "255",
+        "action": "적도 서쪽 도서 전투에서 위나라 왕경군을 대파하는 전과를 올림."
+      },
+      {
+        "rank": 116,
+        "year": "256",
+        "action": "호질과의 합류가 어긋나며 단곡에서 위나라 등애군에게 대패함."
+      },
+      {
+        "rank": 113,
+        "year": "262",
+        "action": "황호의 전횡을 피해 답중에 주둔하며 둔전과 북벌을 병행함."
+      },
+      {
+        "rank": 28,
+        "year": "263",
+        "action": "답중에서 회군해 검각을 굳게 지켜 위나라 종회의 대군을 저지함."
+      },
+      {
+        "rank": 4,
+        "year": "264",
+        "action": "종회와 촉한 부흥을 꾀하다 실패하여 성도에서 비극적 최후를 맞음."
+      }
+    ]
+  },
+  "GUANPING": {
+    "id": "GUANPING",
+    "name": "관평",
+    "hanja": "關平",
+    "courtesy": "미상",
+    "faction": "촉한(蜀漢)",
+    "color": "#15803d",
+    "stops": [
+      {
+        "rank": 9,
+        "year": "208",
+        "action": "관우의 장자로 부친을 따라 형주 양양·강릉 일대에서 활동함."
+      },
+      {
+        "rank": 10,
+        "year": "211",
+        "action": "유비의 입촉 이후 부친과 함께 형주 남군 방어 임무를 수행함."
+      },
+      {
+        "rank": 19,
+        "year": "219",
+        "action": "부친 관우를 보좌해 번성 공략전에 참전하여 수군을 지휘함."
+      },
+      {
+        "rank": 22,
+        "year": "219",
+        "action": "여몽의 형주 기습으로 후방이 차단되자 맥성으로 퇴각해 항전함."
+      },
+      {
+        "rank": 178,
+        "year": "219",
+        "action": "익주 탈출을 시도하다 임저에서 부친과 함께 오군에 사로잡혀 처형됨."
+      }
+    ]
+  },
+  "ZHOUCANG": {
+    "id": "ZHOUCANG",
+    "name": "주창",
+    "hanja": "周倉",
+    "courtesy": "미상 (연의 인물)",
+    "faction": "촉한(蜀漢)",
+    "color": "#10b981",
+    "stops": [
+      {
+        "rank": 141,
+        "year": "200",
+        "action": "[연의] 와우산 산적에서 벗어나 고성에서 관우에게 귀순해 수행함."
+      },
+      {
+        "rank": 9,
+        "year": "209",
+        "action": "[연의] 형주에 주둔하며 관우의 청룡언월도를 지키는 호위장으로 활약함."
+      },
+      {
+        "rank": 10,
+        "year": "215",
+        "action": "[연의] 남군과 형주 일대를 오가며 관우의 수하로서 명령을 수행함."
+      },
+      {
+        "rank": 19,
+        "year": "219",
+        "action": "[연의] 수공으로 물에 빠진 위나라 장수 방덕을 물속에서 생포함."
+      },
+      {
+        "rank": 22,
+        "year": "219",
+        "action": "[연의] 왕보와 맥성을 지키다 관우 부자의 전사 소식을 듣고 자결함."
+      }
+    ]
+  },
+  "LIAOHUA": {
+    "id": "LIAOHUA",
+    "name": "요화",
+    "hanja": "廖化",
+    "courtesy": "원검(元儉)",
+    "faction": "촉한(蜀漢)",
+    "color": "#059669",
+    "stops": [
+      {
+        "rank": 9,
+        "year": "214",
+        "action": "양양 출신으로 본명은 순이며 관우의 주부로서 형주에서 복무함."
+      },
+      {
+        "rank": 22,
+        "year": "219",
+        "action": "맥성 함락 후 오군에 항복했으나 죽음을 위장해 모친과 탈출함."
+      },
+      {
+        "rank": 170,
+        "year": "222",
+        "action": "자귀에서 동정하던 유비와 극적으로 재회해 의도태수에 임명됨."
+      },
+      {
+        "rank": 113,
+        "year": "249",
+        "action": "강유의 북벌에 종군해 답중 등 서부 전선에서 위군과 맞서 싸움."
+      },
+      {
+        "rank": 62,
+        "year": "263",
+        "action": "음평에서 답중의 강유를 구원하다 등애군에 밀려 검각으로 합류함."
+      },
+      {
+        "rank": 28,
+        "year": "263",
+        "action": "검각 방어선에서 강유·장익과 함께 위나라 종회군을 끝까지 막음."
+      },
+      {
+        "rank": 1,
+        "year": "264",
+        "action": "촉한 멸망 후 낙양으로 압송되던 중 병사하며 긴 생애를 마침."
+      }
+    ]
+  },
+  "PANGTONG": {
+    "id": "PANGTONG",
+    "name": "방통",
+    "hanja": "龐統",
+    "courtesy": "사원(士元)",
+    "faction": "촉한(蜀漢)",
+    "color": "#059669",
+    "stops": [
+      {
+        "rank": 9,
+        "year": "179",
+        "action": "형주 양양에서 출생해 봉추라 불리며 사마휘에게 천거됨."
+      },
+      {
+        "rank": 10,
+        "year": "209",
+        "action": "주유 밑에서 남군 공조로 일하며 적벽 전후 정국에 참여함."
+      },
+      {
+        "rank": 91,
+        "year": "209",
+        "action": "공안에서 유비에 귀부해 제갈량 천거로 치중종사에 오름."
+      },
+      {
+        "rank": 63,
+        "year": "211",
+        "action": "유비를 따라 부성에 입성하며 유장을 급습할 계책을 냄."
+      },
+      {
+        "rank": 42,
+        "year": "212",
+        "action": "가맹관에서 남하하며 상중하 삼책으로 익주 공략을 설계함."
+      },
+      {
+        "rank": 43,
+        "year": "214",
+        "action": "낙성 공방전을 지휘하던 중 유시에 맞아 36세로 전사함."
+      }
+    ]
+  },
+  "FAZHENG": {
+    "id": "FAZHENG",
+    "name": "법정",
+    "hanja": "法正",
+    "courtesy": "효직(孝直)",
+    "faction": "촉한(蜀漢)",
+    "color": "#0d9488",
+    "stops": [
+      {
+        "rank": 101,
+        "year": "176",
+        "action": "우부풍 미현에서 태어나 명문 학자 집안의 가학을 익힘."
+      },
+      {
+        "rank": 4,
+        "year": "196",
+        "action": "전란을 피해 촉으로 이주해 성도에서 유장 휘하에 출사함."
+      },
+      {
+        "rank": 91,
+        "year": "211",
+        "action": "공안 사신으로 가서 유비에게 익주 취할 밀약을 제안함."
+      },
+      {
+        "rank": 63,
+        "year": "211",
+        "action": "부성에서 유비와 재회해 장송 내응을 활용한 작전을 짬."
+      },
+      {
+        "rank": 4,
+        "year": "214",
+        "action": "성도 함락 후 촉군태수가 되어 촉과 제정과 정사를 총괄함."
+      },
+      {
+        "rank": 11,
+        "year": "217",
+        "action": "조조의 빈틈을 짚어 유비에게 한중 공략을 강력히 건의함."
+      },
+      {
+        "rank": 20,
+        "year": "219",
+        "action": "정군산에서 황충의 기습을 지휘해 하후연을 베게 함."
+      },
+      {
+        "rank": 4,
+        "year": "220",
+        "action": "상서령과 호군장군을 지내다 45세로 병사해 익후에 추시됨."
+      }
+    ]
+  },
+  "XUSHU": {
+    "id": "XUSHU",
+    "name": "서서",
+    "hanja": "徐庶",
+    "courtesy": "원직(元直)",
+    "faction": "촉한(蜀漢)",
+    "color": "#14b8a6",
+    "stops": [
+      {
+        "rank": 143,
+        "year": "170년대",
+        "action": "예주 영천에서 출생해 협객 생활을 청산하고 학문에 힘씀."
+      },
+      {
+        "rank": 9,
+        "year": "200",
+        "action": "전란을 피해 형주 양양으로 이주해 제갈량 등과 교유함."
+      },
+      {
+        "rank": 23,
+        "year": "207",
+        "action": "신야의 유비를 섬기며 융중의 제갈량을 천거해 삼고초려를 이끔."
+      },
+      {
+        "rank": 18,
+        "year": "208",
+        "action": "장판에서 모친이 사로잡히자 유비에게 작별하고 북상함."
+      },
+      {
+        "rank": 2,
+        "year": "208",
+        "action": "조조 진영의 허창에 머물며 훗날 어사중승 관직에 오름."
+      },
+      {
+        "rank": 16,
+        "year": "234",
+        "action": "조위에서 병사해 팽성에 그의 행적을 기리는 비석이 세워짐."
+      }
+    ]
+  },
+  "MASU": {
+    "id": "MASU",
+    "name": "마속",
+    "hanja": "馬謖",
+    "courtesy": "유상(幼常)",
+    "faction": "촉한(蜀漢)",
+    "color": "#16a34a",
+    "stops": [
+      {
+        "rank": 144,
+        "year": "190",
+        "action": "형주 양양 의성에서 태어나 마씨 오상의 막내로 성장함."
+      },
+      {
+        "rank": 46,
+        "year": "214",
+        "action": "유비의 익주 평정 후 면죽과 성도 현령을 역임하며 활동함."
+      },
+      {
+        "rank": 160,
+        "year": "221",
+        "action": "월수태수로 부임해 남방 이민족 접경 지역의 행정을 맡음."
+      },
+      {
+        "rank": 4,
+        "year": "225",
+        "action": "성도에서 남정 나서는 제갈량에게 공심위상 계책을 진언함."
+      },
+      {
+        "rank": 14,
+        "year": "228",
+        "action": "가정에서 명을 어기고 산 정상에 진을 쳐 장합에게 대패함."
+      },
+      {
+        "rank": 11,
+        "year": "228",
+        "action": "패전 후 한중으로 압송되어 옥중에서 39세로 사망함."
+      }
+    ]
+  },
+  "WANGPING": {
+    "id": "WANGPING",
+    "name": "왕평",
+    "hanja": "王平",
+    "courtesy": "자균(子均)",
+    "faction": "촉한(蜀漢)",
+    "color": "#15803d",
+    "stops": [
+      {
+        "rank": 125,
+        "year": "190년대",
+        "action": "파서 탕거에서 출생해 외가 성씨인 하씨 밑에서 자람."
+      },
+      {
+        "rank": 1,
+        "year": "215",
+        "action": "두호·박호를 따라 낙양으로 가서 조조에게 가교위를 받음."
+      },
+      {
+        "rank": 11,
+        "year": "219",
+        "action": "조조의 한중 원정에 종군했다가 유비 진영으로 귀부함."
+      },
+      {
+        "rank": 14,
+        "year": "228",
+        "action": "가정에서 마속의 실책을 간언하고 1천 군사로 질서 있게 퇴각함."
+      },
+      {
+        "rank": 29,
+        "year": "231",
+        "action": "기산 북벌 당시 남위를 지키며 장합의 맹공을 끝내 막아냄."
+      },
+      {
+        "rank": 12,
+        "year": "234",
+        "action": "오장원 철군 직후 난을 일으킨 위연을 일격에 격파함."
+      },
+      {
+        "rank": 112,
+        "year": "244",
+        "action": "흥세산에서 조상의 10만 대군을 맞아 한중 방어에 성공함."
+      },
+      {
+        "rank": 11,
+        "year": "248",
+        "action": "진북대장군으로 한중을 철통같이 수비하다 현지에서 병사함."
+      }
+    ]
+  },
+  "LIUSHAN": {
+    "id": "LIUSHAN",
+    "name": "유선",
+    "hanja": "劉禪",
+    "courtesy": "공사(公嗣)",
+    "faction": "촉한(蜀漢)",
+    "color": "#10b981",
+    "stops": [
+      {
+        "rank": 23,
+        "year": "207",
+        "action": "신야에서 유비와 감부인 사이의 장남으로 태어남."
+      },
+      {
+        "rank": 18,
+        "year": "208",
+        "action": "장판의 난전 속에서 조운의 품에 안겨 극적으로 구출됨."
+      },
+      {
+        "rank": 91,
+        "year": "209",
+        "action": "유비가 형주를 평정한 뒤 공안 본영에서 유년기를 보냄."
+      },
+      {
+        "rank": 4,
+        "year": "214",
+        "action": "익주 평정 후 성도에 입성해 219년 한중왕 태자로 책봉됨."
+      },
+      {
+        "rank": 4,
+        "year": "223",
+        "action": "유비 사후 성도에서 즉위해 제갈량·장완·비의에게 보필받음."
+      },
+      {
+        "rank": 4,
+        "year": "263",
+        "action": "등애가 성도 앞에 이르자 항복해 촉한 43년 역사를 마침."
+      },
+      {
+        "rank": 1,
+        "year": "264",
+        "action": "낙양으로 이주해 안락공에 봉해졌으며 271년 65세로 사망함."
+      }
+    ]
+  },
+  "JIANGWAN": {
+    "id": "JIANGWAN",
+    "name": "장완",
+    "hanja": "蔣琬",
+    "courtesy": "공염(公琰)",
+    "faction": "촉한(蜀漢)",
+    "color": "#047857",
+    "stops": [
+      {
+        "rank": 55,
+        "year": "190년대",
+        "action": "형주 영릉 상향에서 출생해 유민과 함께 명성을 얻음."
+      },
+      {
+        "rank": 4,
+        "year": "214",
+        "action": "유비를 따라 입촉한 뒤 광도장과 성도 중앙 관직을 거침."
+      },
+      {
+        "rank": 4,
+        "year": "227",
+        "action": "제갈량 북벌 기간 성도에서 승상부 보급과 정무를 전담함."
+      },
+      {
+        "rank": 4,
+        "year": "234",
+        "action": "제갈량 사후 상서령과 대장군에 올라 국정을 안정시킴."
+      },
+      {
+        "rank": 11,
+        "year": "238",
+        "action": "한중으로 진주해 전선 지휘와 수로 동진 작전을 구상함."
+      },
+      {
+        "rank": 63,
+        "year": "243",
+        "action": "건강 악화로 부성으로 물러난 뒤 246년 현지에서 병사함."
+      }
+    ]
+  },
+  "FEIYI": {
+    "id": "FEIYI",
+    "name": "비의",
+    "hanja": "費禕",
+    "courtesy": "문위(文偉)",
+    "faction": "촉한(蜀漢)",
+    "color": "#059669",
+    "stops": [
+      {
+        "rank": 39,
+        "year": "190년대",
+        "action": "형주 강하 맹현에서 태어나 족부 비백인과 함께 자람."
+      },
+      {
+        "rank": 4,
+        "year": "214",
+        "action": "성도에서 태자 사인과 소의랑을 지내며 외교 재능을 보임."
+      },
+      {
+        "rank": 65,
+        "year": "225",
+        "action": "제갈량의 남정(건녕 방면)에 종군해 깊은 신임을 얻음."
+      },
+      {
+        "rank": 4,
+        "year": "234",
+        "action": "제갈량 사후 후군사가 되어 장완과 함께 촉한 조정을 이끔."
+      },
+      {
+        "rank": 112,
+        "year": "244",
+        "action": "대장군으로 흥세산에 급파되어 조상의 침공을 물리침."
+      },
+      {
+        "rank": 11,
+        "year": "248",
+        "action": "한중에서 북방을 수비하면서도 성도의 대소사를 결재함."
+      },
+      {
+        "rank": 42,
+        "year": "253",
+        "action": "한수(옛 가맹관) 신년 연회에서 위나라 항장 곽수에게 피살됨."
+      }
+    ]
+  },
+  "LIYAN": {
+    "id": "LIYAN",
+    "name": "이엄",
+    "hanja": "李嚴",
+    "courtesy": "정방(正方)",
+    "faction": "촉한(蜀漢)",
+    "color": "#0d9488",
+    "stops": [
+      {
+        "rank": 26,
+        "year": "180년대",
+        "action": "형주 남양에서 태어나 젊은 시절 군의 하급 관리로 일함."
+      },
+      {
+        "rank": 170,
+        "year": "208",
+        "action": "유표 아래 자귀현령을 지내다 조조 남하 때 입촉함."
+      },
+      {
+        "rank": 46,
+        "year": "213",
+        "action": "면죽 방어군 호군으로 나섰으나 전선을 열어 유비에 항복함."
+      },
+      {
+        "rank": 159,
+        "year": "214",
+        "action": "건위태수로 치적을 쌓고 반란을 평정하며 촉과 제정에 참여함."
+      },
+      {
+        "rank": 45,
+        "year": "219",
+        "action": "맹달·유봉과 호응해 상용 공략에 나서 신탐의 항복을 받음."
+      },
+      {
+        "rank": 25,
+        "year": "223",
+        "action": "영안 백제성에서 제갈량과 함께 유비의 탁고를 받음."
+      },
+      {
+        "rank": 123,
+        "year": "226",
+        "action": "중도호로서 강주에 주둔하며 동부 방어와 후방을 총괄함."
+      },
+      {
+        "rank": 29,
+        "year": "231",
+        "action": "기산 북벌 군량 보급 실패를 호도하다 파직되어 234년 죽음."
+      }
+    ]
+  },
+  "ZHUGEZHAN": {
+    "id": "ZHUGEZHAN",
+    "name": "제갈첨",
+    "hanja": "諸葛瞻",
+    "courtesy": "사원(思遠)",
+    "faction": "촉한(蜀漢)",
+    "color": "#0d9488",
+    "stops": [
+      {
+        "rank": 4,
+        "year": "227",
+        "action": "성도에서 제갈량의 장남으로 태어나 촉한의 후계 세대로 자람."
+      },
+      {
+        "rank": 4,
+        "year": "243",
+        "action": "17세에 유선의 공주와 혼인하고 기도위로 임명되어 조정에 출사."
+      },
+      {
+        "rank": 4,
+        "year": "261",
+        "action": "행도호·위장군이 되어 번건·동궐과 함께 촉한 국정을 총괄함."
+      },
+      {
+        "rank": 63,
+        "year": "263",
+        "action": "등애의 음평 우회 남하 소식에 부성으로 출진해 방어선을 구축."
+      },
+      {
+        "rank": 46,
+        "year": "263",
+        "action": "면죽관으로 물러나 등애군과 결전을 벌이다 아들 제갈상과 전사."
+      }
+    ]
+  },
+  "ZHANGYI_SHU": {
+    "id": "ZHANGYI_SHU",
+    "name": "장억",
+    "hanja": "張嶷",
+    "courtesy": "백기(伯岐)",
+    "faction": "촉한(蜀漢)",
+    "color": "#059669",
+    "stops": [
+      {
+        "rank": 124,
+        "year": "214",
+        "action": "파서군 남충국 출신으로 유비의 익주 평정 후 군리로서 두각을 드러냄."
+      },
+      {
+        "rank": 4,
+        "year": "231",
+        "action": "아문장으로서 광한과 산중의 도적 무리를 토벌해 명성을 높임."
+      },
+      {
+        "rank": 160,
+        "year": "240",
+        "action": "월수태수로 부임해 이민족 수령들을 회유·토벌하며 15년간 안정시킴."
+      },
+      {
+        "rank": 4,
+        "year": "254",
+        "action": "월수에서 병을 얻어 성도로 소환되자 백성들이 눈물로 전송함."
+      },
+      {
+        "rank": 75,
+        "year": "254",
+        "action": "탕구장군으로 강유 북벌에 종군, 위장 서질과 교전하다 전사함."
+      }
+    ]
+  },
+  "HUOJUN": {
+    "id": "HUOJUN",
+    "name": "곽준",
+    "hanja": "霍峻",
+    "courtesy": "중막(仲邈)",
+    "faction": "촉한(蜀漢)",
+    "color": "#10b981",
+    "stops": [
+      {
+        "rank": 9,
+        "year": "208",
+        "action": "남군 지강 출신으로 형 곽독 사후 무리를 이끌고 유비에게 귀부함."
+      },
+      {
+        "rank": 42,
+        "year": "211",
+        "action": "유비를 따라 입촉해 부수에서 가맹관으로 진격하며 북쪽 방어 담당."
+      },
+      {
+        "rank": 42,
+        "year": "213",
+        "action": "수백 명으로 부첨·향존의 1만 대군을 1년간 막고 반격해 격파함."
+      },
+      {
+        "rank": 4,
+        "year": "214",
+        "action": "성도 함락 후 재군태수에 봉해져 익주 북부 요충을 안정시킴."
+      },
+      {
+        "rank": 4,
+        "year": "217",
+        "action": "재임 3년 만에 병사하자 유비가 애도하며 직접 제사를 올림."
+      }
+    ]
+  },
+  "MENGDA": {
+    "id": "MENGDA",
+    "name": "맹달",
+    "hanja": "孟達",
+    "courtesy": "자도(子度)",
+    "faction": "촉한(蜀漢)",
+    "color": "#16a34a",
+    "stops": [
+      {
+        "rank": 4,
+        "year": "211",
+        "action": "법정과 함께 유장을 대신해 유비를 익주로 영입하는 사신 역할 수행."
+      },
+      {
+        "rank": 171,
+        "year": "214",
+        "action": "익주 평정 후 의도태수로 임명되어 동부 삼협 방면을 관할함."
+      },
+      {
+        "rank": 83,
+        "year": "219",
+        "action": "자귀에서 북상해 방릉을 함락하고 태수 괴기를 죽여 동부 거점 확보."
+      },
+      {
+        "rank": 45,
+        "year": "219",
+        "action": "상용을 공격해 유봉과 합류했으나 관우 구원 거절로 갈등을 빚음."
+      },
+      {
+        "rank": 2,
+        "year": "220",
+        "action": "유봉의 압박을 피해 위에 투항, 신성태수에 봉해져 형주 북부를 지킴."
+      },
+      {
+        "rank": 45,
+        "year": "228",
+        "action": "제갈량과 내통해 거병했으나 사마의의 급습을 받아 성이 함락되어 사망."
+      }
+    ]
+  },
+  "MENGHUO": {
+    "id": "MENGHUO",
+    "name": "맹획",
+    "hanja": "孟獲",
+    "courtesy": "미상",
+    "faction": "군웅/격전지",
+    "color": "#d97706",
+    "stops": [
+      {
+        "rank": 65,
+        "year": "225",
+        "action": "옹개 사후 남중의 한·이족 세력을 결속해 촉한에 맞서 봉기함."
+      },
+      {
+        "rank": 163,
+        "year": "225",
+        "action": "제갈량의 남정군이 노수를 도하하자 요격했으나 거듭 패퇴함."
+      },
+      {
+        "rank": 174,
+        "year": "225",
+        "action": "화양국지·연의에 전해지는 칠종칠금 전승의 핵심 남중 저항 거점."
+      },
+      {
+        "rank": 65,
+        "year": "225",
+        "action": "일곱 번 잡히고 풀려난 끝에 심복해 귀순, 남중 통치 안정을 이끔."
+      }
+    ]
+  },
+  "MI_ZHU": {
+    "id": "MI_ZHU",
+    "name": "미축",
+    "hanja": "麋竺",
+    "courtesy": "자중(子仲)",
+    "faction": "촉한(蜀漢)",
+    "color": "#14b8a6",
+    "stops": [
+      {
+        "rank": 16,
+        "year": "194",
+        "action": "도겸의 별가로서 유비에게 서주목 자리를 권해 주군으로 모심."
+      },
+      {
+        "rank": 17,
+        "year": "196",
+        "action": "여포에게 패한 유비에게 가산과 노비 2천을 내어 재기를 도움."
+      },
+      {
+        "rank": 142,
+        "year": "200",
+        "action": "소패·조조 진영을 거쳐 여남에서 유비와 재합류해 군정을 보좌함."
+      },
+      {
+        "rank": 18,
+        "year": "208",
+        "action": "조조의 남하를 피해 형주를 따라 남하하며 유비 곁을 지킴."
+      },
+      {
+        "rank": 4,
+        "year": "214",
+        "action": "성도 입성 후 안한장군에 올라 문관 최상위의 예우를 받음."
+      },
+      {
+        "rank": 4,
+        "year": "221",
+        "action": "동생 미방의 배신으로 상심 끝에 병이 깊어져 성도에서 사망함."
+      }
+    ]
+  },
+  "SUNQIAN": {
+    "id": "SUNQIAN",
+    "name": "손건",
+    "hanja": "孫乾",
+    "courtesy": "공유(公祐)",
+    "faction": "촉한(蜀漢)",
+    "color": "#047857",
+    "stops": [
+      {
+        "rank": 38,
+        "year": "194",
+        "action": "북해 출신으로 유비가 서주에 들어올 때 정현의 천거로 종사가 됨."
+      },
+      {
+        "rank": 37,
+        "year": "196",
+        "action": "여포에게 패한 유비를 보필하며 서주·소패 일대를 전전함."
+      },
+      {
+        "rank": 23,
+        "year": "201",
+        "action": "유표에게 사신으로 파견돼 유비의 형주 안착과 신야 주둔을 성사시킴."
+      },
+      {
+        "rank": 91,
+        "year": "209",
+        "action": "유비가 형주 남부를 평정할 때 종사중랑으로 외교·군정을 담당함."
+      },
+      {
+        "rank": 4,
+        "year": "214",
+        "action": "익주 평정 후 병충장군에 임명되어 유비의 건국 기반을 다짐."
+      }
+    ]
+  },
+  "YANYAN": {
+    "id": "YANYAN",
+    "name": "엄안",
+    "hanja": "嚴顔",
+    "courtesy": "미상",
+    "faction": "촉한(蜀漢)",
+    "color": "#0d9488",
+    "stops": [
+      {
+        "rank": 157,
+        "year": "211",
+        "action": "파군 임강 출신으로 유장이 유비를 맞아들이는 것을 보고 탄식함."
+      },
+      {
+        "rank": 123,
+        "year": "213",
+        "action": "파군태수로서 입촉한 장비군을 강주에서 결사적으로 막아냄."
+      },
+      {
+        "rank": 123,
+        "year": "214",
+        "action": "사로잡혀서도 단두장군지탄의 기개를 보이자 장비가 의롭게 풀어줌."
+      },
+      {
+        "rank": 4,
+        "year": "214",
+        "action": "장비의 막료로 합류해 성도 평정전에 종군한 뒤 기록에서 사라짐."
+      }
+    ]
+  },
+  "LIUFENG": {
+    "id": "LIUFENG",
+    "name": "유봉",
+    "hanja": "劉封",
+    "courtesy": "미상",
+    "faction": "촉한(蜀漢)",
+    "color": "#059669",
+    "stops": [
+      {
+        "rank": 9,
+        "year": "201",
+        "action": "장사·남양의 구씨 출신으로 형주에서 유비의 양자로 거두어짐."
+      },
+      {
+        "rank": 63,
+        "year": "214",
+        "action": "20대 무장으로 입촉해 부성에서 낙성·성도 방면으로 진격해 공을 세움."
+      },
+      {
+        "rank": 11,
+        "year": "219",
+        "action": "부장으로서 한중 공방전에 참전, 조조의 도전에도 요지부동으로 지킴."
+      },
+      {
+        "rank": 45,
+        "year": "219",
+        "action": "한중에서 동진해 맹달과 상용·서성을 접수하고 부군장군에 오름."
+      },
+      {
+        "rank": 45,
+        "year": "219",
+        "action": "관우의 번성 구원 요청을 거절하고 맹달을 압박해 배반을 초래함."
+      },
+      {
+        "rank": 4,
+        "year": "220",
+        "action": "상용을 잃고 성도로 귀환했으나 제갈량의 진언에 따라 자결을 명받음."
+      }
+    ]
+  },
+  "SUNJIAN": {
+    "id": "SUNJIAN",
+    "name": "손견",
+    "hanja": "孫堅",
+    "courtesy": "문대(文臺)",
+    "faction": "동오(東吳)",
+    "color": "#ef4444",
+    "stops": [
+      {
+        "rank": 181,
+        "year": "155",
+        "action": "오군 부춘에서 출생해 17세에 해적을 홀로 격퇴하며 강동의 맹호로 이름을 알렸다."
+      },
+      {
+        "rank": 52,
+        "year": "172",
+        "action": "회계군 사마로 부임해 요서 허창의 반란을 진압하고 여러 현의 현승을 역임했다."
+      },
+      {
+        "rank": 54,
+        "year": "187",
+        "action": "장사태수로 부임해 구성과 주조의 반란을 평정하고 남방의 군사적 기반을 다졌다."
+      },
+      {
+        "rank": 85,
+        "year": "191",
+        "action": "양인에서 동탁의 호진과 여포를 대파하고 도독 화웅을 베어 연합군의 위세를 떨쳤다."
+      },
+      {
+        "rank": 1,
+        "year": "191",
+        "action": "불타버린 낙양에 가장 먼저 입성해 한실의 종묘를 정비하고 전국옥새를 수습했다."
+      },
+      {
+        "rank": 9,
+        "year": "191",
+        "action": "원술의 명으로 유표를 치다 양양 현산에서 황조의 매복 화살에 맞아 전사했다."
+      }
+    ]
+  },
+  "SUNCE": {
+    "id": "SUNCE",
+    "name": "손책",
+    "hanja": "孫策",
+    "courtesy": "백부(伯符)",
+    "faction": "동오(東吳)",
+    "color": "#ea580c",
+    "stops": [
+      {
+        "rank": 181,
+        "year": "175",
+        "action": "오군 부춘에서 손견의 장남으로 태어나 17세에 부친의 갑작스러운 전사를 겪었다."
+      },
+      {
+        "rank": 33,
+        "year": "194",
+        "action": "수춘의 원술에게 의탁해 부친의 옛 병력을 돌려받고 강동 진출의 발판을 마련했다."
+      },
+      {
+        "rank": 97,
+        "year": "195",
+        "action": "역양에서 5천여 명을 모아 우저로 도하해 유요의 횡강진 방어선을 돌파했다."
+      },
+      {
+        "rank": 96,
+        "year": "195",
+        "action": "곡아에서 유요와 태사자를 격파하고 강동의 요충인 단양군을 단숨에 장악했다."
+      },
+      {
+        "rank": 52,
+        "year": "196",
+        "action": "회계로 진군해 태수 왕랑을 격파하고 고천둔을 기습해 회계군을 평정했다."
+      },
+      {
+        "rank": 51,
+        "year": "197",
+        "action": "오군에서 엄백호를 축출하고 원술과 결별해 강동의 독자적 패권을 확립했다."
+      },
+      {
+        "rank": 59,
+        "year": "199",
+        "action": "환성을 급습해 여강태수 유훈을 몰아내고 회남으로 향할 전진기지를 확보했다."
+      },
+      {
+        "rank": 95,
+        "year": "199",
+        "action": "우번을 보내 예장태수 화흠의 항복을 받아내며 양주 남부의 강역을 통합했다."
+      },
+      {
+        "rank": 60,
+        "year": "200",
+        "action": "단도 수렵 중 허공 식객의 습격으로 중상을 입고 손권에게 후사를 맡겼다."
+      }
+    ]
+  },
+  "LUSU": {
+    "id": "LUSU",
+    "name": "노숙",
+    "hanja": "魯肅",
+    "courtesy": "자경(子敬)",
+    "faction": "동오(東吳)",
+    "color": "#f43f5e",
+    "stops": [
+      {
+        "rank": 148,
+        "year": "172",
+        "action": "임회 동성에서 태어나 가산을 털어 백성과 호걸을 구제하며 덕망을 쌓았다."
+      },
+      {
+        "rank": 51,
+        "year": "200",
+        "action": "주유의 추천으로 손권을 알현해 천하이분지계인 탑상대책을 진언했다."
+      },
+      {
+        "rank": 40,
+        "year": "208",
+        "action": "조조의 남정에 맞서 시상에서 손권을 설득하고 유비와 동맹을 성사시켰다."
+      },
+      {
+        "rank": 7,
+        "year": "208",
+        "action": "적벽대전에서 주유를 보좌하며 조조의 수군을 화공으로 격파하는 데 기여했다."
+      },
+      {
+        "rank": 10,
+        "year": "210",
+        "action": "주유의 유언에 따라 강릉 방어를 맡고 유비에게 남군을 차용해주었다."
+      },
+      {
+        "rank": 93,
+        "year": "210",
+        "action": "육구에 주둔하며 손유 동맹의 최전선을 지키고 조조의 형주 남하를 견제했다."
+      },
+      {
+        "rank": 92,
+        "year": "215",
+        "action": "익양에서 관우와 단도부회로 담판하여 상수 경계를 정하고 충돌을 막았다."
+      }
+    ]
+  },
+  "LUMENG": {
+    "id": "LUMENG",
+    "name": "여몽",
+    "hanja": "呂蒙",
+    "courtesy": "자명(子明)",
+    "faction": "동오(東吳)",
+    "color": "#dc2626",
+    "stops": [
+      {
+        "rank": 142,
+        "year": "178",
+        "action": "여남 부파에서 태어나 난리를 피해 강남으로 이주해 군문에 발을 들였다."
+      },
+      {
+        "rank": 7,
+        "year": "208",
+        "action": "적벽대전에서 화공과 수전에 앞장서 조조군을 꺾으며 위상을 드높였다."
+      },
+      {
+        "rank": 10,
+        "year": "209",
+        "action": "강릉 공방전에서 조인의 포위망을 흔들어 주유가 남군을 탈환하도록 도왔다."
+      },
+      {
+        "rank": 35,
+        "year": "213",
+        "action": "유수구에서 오구를 쌓아 조조를 막고 학문을 닦아 괄목상대의 표본이 됐다."
+      },
+      {
+        "rank": 59,
+        "year": "214",
+        "action": "환성 공략을 주도해 닷새 만에 여강태수 주광을 생포하며 요충을 장악했다."
+      },
+      {
+        "rank": 93,
+        "year": "217",
+        "action": "노숙을 이어 육구 도독에 올라 관우를 경계하며 백의도강을 치밀히 준비했다."
+      },
+      {
+        "rank": 91,
+        "year": "219",
+        "action": "병을 핑계로 공안을 기습하고 사인을 항복시켜 피 흘리지 않고 점령했다."
+      },
+      {
+        "rank": 10,
+        "year": "219",
+        "action": "강릉에 입성해 관우의 배후를 끊고 엄격한 군기로 형주의 민심을 안정시켰다."
+      }
+    ]
+  },
+  "LUXUN": {
+    "id": "LUXUN",
+    "name": "육손",
+    "hanja": "陸遜",
+    "courtesy": "백언(伯言)",
+    "faction": "동오(東吳)",
+    "color": "#b91c1c",
+    "stops": [
+      {
+        "rank": 51,
+        "year": "183",
+        "action": "오군 오현의 명문가에서 태어나 21세에 손권의 막부로 출사하며 성장했다."
+      },
+      {
+        "rank": 52,
+        "year": "216",
+        "action": "회계와 단양의 산월족을 토벌·편성해 수만 명의 정예 병력을 오군에 보충했다."
+      },
+      {
+        "rank": 91,
+        "year": "219",
+        "action": "여몽과 공안·남군을 기습해 관우의 후방을 끊고 형주 평정에 기여했다."
+      },
+      {
+        "rank": 171,
+        "year": "219",
+        "action": "의도태수를 겸해 촉의 잔여 세력을 제압하고 형주 서부 방어선을 구축했다."
+      },
+      {
+        "rank": 13,
+        "year": "222",
+        "action": "이릉에서 유비의 40여 영채를 화공으로 연쇄 붕괴시키며 대승을 거뒀다."
+      },
+      {
+        "rank": 58,
+        "year": "228",
+        "action": "석정에서 대도독으로 조휴의 위군을 함정에 빠뜨려 1만여 명을 격멸했다."
+      },
+      {
+        "rank": 36,
+        "year": "245",
+        "action": "승상으로 무창을 지키다 이궁지쟁 속 거듭된 문책으로 분사해 생을 마쳤다."
+      }
+    ]
+  },
+  "TAISHICI": {
+    "id": "TAISHICI",
+    "name": "태사자",
+    "hanja": "太史慈",
+    "courtesy": "자의(子義)",
+    "faction": "동오(東吳)",
+    "color": "#e11d48",
+    "stops": [
+      {
+        "rank": 38,
+        "year": "193",
+        "action": "북해에서 황건적에 포위된 공융을 구하려 홀로 포위망을 뚫고 구원을 청했다."
+      },
+      {
+        "rank": 120,
+        "year": "193",
+        "action": "평원상 유비를 설득해 정병 3천을 얻어 북해의 포위를 풀고 의리를 입증했다."
+      },
+      {
+        "rank": 96,
+        "year": "195",
+        "action": "곡아 신정에서 손책과 호각의 일기토를 벌인 뒤 손책에게 귀부해 신임을 얻었다."
+      },
+      {
+        "rank": 166,
+        "year": "200",
+        "action": "건안 등 양주 남부의 산월 동요를 억누르며 강동 동남방의 치안을 굳혔다."
+      },
+      {
+        "rank": 95,
+        "year": "206",
+        "action": "예장군 서부 도위로 유반을 제압하다 41세에 천하를 못 보고 병사했다."
+      }
+    ]
+  },
+  "GANNING": {
+    "id": "GANNING",
+    "name": "감녕",
+    "hanja": "甘寧",
+    "courtesy": "흥패(興霸)",
+    "faction": "동오(東吳)",
+    "color": "#be123c",
+    "stops": [
+      {
+        "rank": 157,
+        "year": "194",
+        "action": "파군 임강에서 금범적으로 이름을 날리다 익주의 유언에게 반기를 들고 탈출했다."
+      },
+      {
+        "rank": 39,
+        "year": "204",
+        "action": "강하의 황조 밑을 떠나 손권에게 귀부한 뒤 형주 서정 계책을 올렸다."
+      },
+      {
+        "rank": 7,
+        "year": "208",
+        "action": "적벽대전에서 주유의 선봉으로 조조의 수군을 격파하며 승기의 물꼬를 텄다."
+      },
+      {
+        "rank": 10,
+        "year": "209",
+        "action": "강릉 전역에서 소수 병력으로 이릉을 선점해 버티며 여몽의 구원을 이끌었다."
+      },
+      {
+        "rank": 59,
+        "year": "214",
+        "action": "환성 공략에서 쇠사슬을 들고 성벽을 가장 먼저 올라 선등의 공을 세웠다."
+      },
+      {
+        "rank": 15,
+        "year": "215",
+        "action": "합비 소요진 패배 위기에서 악진을 물리치고 능통을 구해 극적으로 화해했다."
+      },
+      {
+        "rank": 35,
+        "year": "217",
+        "action": "유수구에서 결사대 백 명으로 조조의 본진을 야습해 기치를 베고 귀환했다."
+      }
+    ]
+  },
+  "ZHOUTAI": {
+    "id": "ZHOUTAI",
+    "name": "주태",
+    "hanja": "周泰",
+    "courtesy": "유평(幼平)",
+    "faction": "동오(東吳)",
+    "color": "#dc2626",
+    "stops": [
+      {
+        "rank": 33,
+        "year": "195",
+        "action": "구강 하채에서 장흠과 함께 손책에게 투신해 근위 무장으로 성장했다."
+      },
+      {
+        "rank": 199,
+        "year": "197",
+        "action": "완릉에서 산월 수천 명의 기습을 몸으로 막아 12곳을 다치며 손권을 구했다."
+      },
+      {
+        "rank": 39,
+        "year": "208",
+        "action": "손권을 따라 강하 황조 정벌에 참전해 공을 세우고 수전에 기여했다."
+      },
+      {
+        "rank": 7,
+        "year": "208",
+        "action": "적벽대전에서 주유를 도와 조조의 대군을 격파하고 형주 진출을 도왔다."
+      },
+      {
+        "rank": 35,
+        "year": "213",
+        "action": "유수구에서 방어를 지휘하며 상처를 보인 손권의 연회로 전군의 존경을 받았다."
+      },
+      {
+        "rank": 59,
+        "year": "214",
+        "action": "환성 공략과 합비 원정에 종군해 오나라 북방 전선의 핵심 수비장으로 활약했다."
+      },
+      {
+        "rank": 10,
+        "year": "219",
+        "action": "관우 토벌 후 능양후에 봉해졌으며 형주 요충 방어를 맡다 225년경 병사했다."
+      }
+    ]
+  },
+  "HUANGGAI": {
+    "id": "HUANGGAI",
+    "name": "황개",
+    "hanja": "黃蓋",
+    "courtesy": "공복(公覆)",
+    "faction": "동오(東吳)",
+    "color": "#ea580c",
+    "stops": [
+      {
+        "rank": 55,
+        "year": "180",
+        "action": "영릉 천릉에서 고아로 자라 땔나무를 지면서도 병법을 익혀 군리에 발탁됐다."
+      },
+      {
+        "rank": 54,
+        "year": "187",
+        "action": "장사에서 손견을 도와 구성을 토벌하며 삼대를 섬기는 원로의 길을 걸었다."
+      },
+      {
+        "rank": 1,
+        "year": "191",
+        "action": "반동탁 연합군에서 별부사마로 손견을 따라 낙양 입성과 동탁 토벌에 참전했다."
+      },
+      {
+        "rank": 51,
+        "year": "196",
+        "action": "손책과 손권을 따라 오군·단양 산월을 진압하고 아홉 현을 엄정히 다스렸다."
+      },
+      {
+        "rank": 7,
+        "year": "208",
+        "action": "적벽대전에서 거짓 항복과 화공을 진언하고 불배를 몰아 조조 함대를 궤멸시켰다."
+      },
+      {
+        "rank": 53,
+        "year": "209",
+        "action": "무릉태수로 부임해 오백 병력으로 만이의 반란을 유인·격파하고 군을 평정했다."
+      },
+      {
+        "rank": 92,
+        "year": "210",
+        "action": "장사군 익양현을 습격한 산적들을 토벌해 편장군에 올랐고 재임 중 병사했다."
+      }
+    ]
+  },
+  "CHENGPU": {
+    "id": "CHENGPU",
+    "name": "정보",
+    "hanja": "程普",
+    "courtesy": "덕모(德謀)",
+    "faction": "동오(東吳)",
+    "color": "#dc2626",
+    "stops": [
+      {
+        "rank": 186,
+        "year": "184",
+        "action": "우북평 토은 출신으로 주군 관리를 지내며 기략을 익힘"
+      },
+      {
+        "rank": 26,
+        "year": "184",
+        "action": "손견을 따라 완성·등현의 황건적을 토벌하며 두각을 나타냄"
+      },
+      {
+        "rank": 85,
+        "year": "191",
+        "action": "양인 전투에서 동탁군을 격파하며 부상 투혼을 발휘함"
+      },
+      {
+        "rank": 96,
+        "year": "195",
+        "action": "손책을 따라 장강을 건너 말릉과 곡아를 잇달아 평정함"
+      },
+      {
+        "rank": 127,
+        "year": "208",
+        "action": "주유와 좌우독이 되어 오림에서 조조 대군을 화공으로 격파"
+      },
+      {
+        "rank": 10,
+        "year": "209",
+        "action": "남군을 공략한 뒤 주유 사후 남군태수 직무를 대리함"
+      },
+      {
+        "rank": 39,
+        "year": "210",
+        "action": "형주 분점 후 강하태수로 부임해 탕구장군을 역임하고 병사"
+      }
+    ]
+  },
+  "HANDANG": {
+    "id": "HANDANG",
+    "name": "한당",
+    "hanja": "韓當",
+    "courtesy": "의공(義公)",
+    "faction": "동오(東吳)",
+    "color": "#b91c1c",
+    "stops": [
+      {
+        "rank": 77,
+        "year": "184",
+        "action": "요서 영지(노룡 인접) 출신으로 손견 휘하 별부사마 활약"
+      },
+      {
+        "rank": 96,
+        "year": "195",
+        "action": "손책의 강동 평정에 참전해 공을 세우고 선등교위에 오름"
+      },
+      {
+        "rank": 94,
+        "year": "199",
+        "action": "유훈·황조 정벌 후 파양과 낙안에서 산월 세력을 진압함"
+      },
+      {
+        "rank": 7,
+        "year": "208",
+        "action": "중랑장으로 주유 등과 함께 적벽·오림에서 조조군을 격파"
+      },
+      {
+        "rank": 10,
+        "year": "219",
+        "action": "여몽과 함께 남군을 기습해 관우를 격퇴하고 편장군 승진"
+      },
+      {
+        "rank": 171,
+        "year": "222",
+        "action": "의도·탁향 전투에서 육손과 함께 유비의 촉군을 대파함"
+      },
+      {
+        "rank": 199,
+        "year": "223",
+        "action": "석성후·소무장군으로 단양 산월을 토벌하고 227년 병사함"
+      }
+    ]
+  },
+  "LINGTONG": {
+    "id": "LINGTONG",
+    "name": "능통",
+    "hanja": "凌統",
+    "courtesy": "공적(公績)",
+    "faction": "동오(東吳)",
+    "color": "#ef4444",
+    "stops": [
+      {
+        "rank": 51,
+        "year": "189",
+        "action": "오군 여항에서 태어나 부친 능조의 용맹과 충의를 계승함"
+      },
+      {
+        "rank": 39,
+        "year": "203",
+        "action": "하구 전투에서 전사한 부친의 부곡을 15세에 이어받음"
+      },
+      {
+        "rank": 7,
+        "year": "208",
+        "action": "강하 정벌에 이어 적벽·오림 전투에서 공을 세움"
+      },
+      {
+        "rank": 10,
+        "year": "209",
+        "action": "주유와 함께 남군을 공략해 조인의 위군을 압박함"
+      },
+      {
+        "rank": 59,
+        "year": "214",
+        "action": "손권의 환성 공략과 이듬해 형주 삼군 접수에 참전함"
+      },
+      {
+        "rank": 15,
+        "year": "215",
+        "action": "합비·소요진 전투에서 친위병 전멸 속 손권을 끝까지 호위"
+      }
+    ]
+  },
+  "DINGFENG": {
+    "id": "DINGFENG",
+    "name": "정봉",
+    "hanja": "丁奉",
+    "courtesy": "승연(承淵)",
+    "faction": "동오(東吳)",
+    "color": "#ea580c",
+    "stops": [
+      {
+        "rank": 146,
+        "year": "210",
+        "action": "여강 안풍 출신으로 감녕·육손 휘하에서 선봉으로 활약함"
+      },
+      {
+        "rank": 131,
+        "year": "252",
+        "action": "동흥 눈보라 속 경장 단병으로 위군 전영을 기습해 대파함"
+      },
+      {
+        "rank": 33,
+        "year": "255",
+        "action": "문흠 영접전과 257년 제갈탄 구원전에 선봉으로 참전함"
+      },
+      {
+        "rank": 98,
+        "year": "256",
+        "action": "수군을 이끌고 강도를 점거해 여거 토벌 작전을 지원함"
+      },
+      {
+        "rank": 5,
+        "year": "258",
+        "action": "손휴와 밀모해 권신 손침을 연회에서 주살하고 대장군 승진"
+      },
+      {
+        "rank": 15,
+        "year": "268",
+        "action": "제갈정과 합비를 공격하고 서진 장수 석포를 견제함"
+      },
+      {
+        "rank": 97,
+        "year": "271",
+        "action": "손호의 우저 북벌에 종군한 뒤 같은 해 병으로 별세함"
+      }
+    ]
+  },
+  "ZHANGZHAO": {
+    "id": "ZHANGZHAO",
+    "name": "장소",
+    "hanja": "張昭",
+    "courtesy": "자포(子布)",
+    "faction": "동오(東吳)",
+    "color": "#be123c",
+    "stops": [
+      {
+        "rank": 16,
+        "year": "156",
+        "action": "서주 팽성에서 태어나 경학에 통달하며 명망을 쌓음"
+      },
+      {
+        "rank": 96,
+        "year": "194",
+        "action": "전란을 피해 강동으로 이주해 손책에게 중신으로 발탁됨"
+      },
+      {
+        "rank": 51,
+        "year": "200",
+        "action": "손책 임종 시 손권 보좌 유명을 받아 내정을 총괄함"
+      },
+      {
+        "rank": 40,
+        "year": "208",
+        "action": "조조 대군 남하 때 사대부를 대표해 항전을 간언함"
+      },
+      {
+        "rank": 60,
+        "year": "209",
+        "action": "손권의 경구·말릉 이동 속에서 원로 중신으로 국정을 지킴"
+      },
+      {
+        "rank": 36,
+        "year": "221",
+        "action": "무창 천도 뒤에도 위왕·대장군 인장을 사양하며 직언함"
+      },
+      {
+        "rank": 5,
+        "year": "229",
+        "action": "손권 칭제 후 보오장군에 올라 236년 건업에서 별세함"
+      }
+    ]
+  },
+  "ZHUGEJIN": {
+    "id": "ZHUGEJIN",
+    "name": "제갈근",
+    "hanja": "諸葛瑾",
+    "courtesy": "자유(子瑜)",
+    "faction": "동오(東吳)",
+    "color": "#e11d48",
+    "stops": [
+      {
+        "rank": 149,
+        "year": "174",
+        "action": "낭야 양도에서 태어나 제갈량의 맏형으로 학문을 닦음"
+      },
+      {
+        "rank": 51,
+        "year": "200",
+        "action": "강동으로 피난한 뒤 홍자의 천거로 손권의 빈객이 됨"
+      },
+      {
+        "rank": 92,
+        "year": "215",
+        "action": "촉에 사신으로 다녀온 뒤 익양 대치에서 동맹을 복원함"
+      },
+      {
+        "rank": 91,
+        "year": "219",
+        "action": "관우 토벌 후 여몽을 대신해 남군태수로 공안에 주둔함"
+      },
+      {
+        "rank": 10,
+        "year": "222",
+        "action": "이릉전 화친 서신을 보낸 뒤 위군의 남군 포위를 구원함"
+      },
+      {
+        "rank": 199,
+        "year": "222",
+        "action": "완릉후에 봉해졌으며 229년 대장군·예주목을 역임함"
+      }
+    ]
+  },
+  "ZHUGEKE": {
+    "id": "ZHUGEKE",
+    "name": "제갈각",
+    "hanja": "諸葛恪",
+    "courtesy": "원손(元遜)",
+    "faction": "동오(東吳)",
+    "color": "#f43f5e",
+    "stops": [
+      {
+        "rank": 199,
+        "year": "234",
+        "action": "단양태수로 부임해 3년간 산월을 평정하고 정병을 확보함"
+      },
+      {
+        "rank": 5,
+        "year": "251",
+        "action": "육손 사후 보정에 참여해 252년 태부로 정권을 장악함"
+      },
+      {
+        "rank": 131,
+        "year": "252",
+        "action": "동흥제를 축조하고 제갈탄·호준의 위군 대군을 대파함"
+      },
+      {
+        "rank": 15,
+        "year": "253",
+        "action": "승세를 타 합비신성을 포위했으나 역병 확산으로 회군함"
+      },
+      {
+        "rank": 36,
+        "year": "253",
+        "action": "회군 후 무창궁 수축 등 천도를 구상하며 민심이 이반됨"
+      },
+      {
+        "rank": 5,
+        "year": "253",
+        "action": "건업 궁정 연회에서 손준의 기습을 받아 주살됨"
+      }
+    ]
+  },
+  "LUKANG": {
+    "id": "LUKANG",
+    "name": "육항",
+    "hanja": "陸抗",
+    "courtesy": "유절(幼節)",
+    "faction": "동오(東吳)",
+    "color": "#dc2626",
+    "stops": [
+      {
+        "rank": 51,
+        "year": "226",
+        "action": "오군 오현의 명문가에서 육손의 차남으로 태어남"
+      },
+      {
+        "rank": 36,
+        "year": "245",
+        "action": "부친 사후 건무교위로 부곡을 계승해 무창에 주둔함"
+      },
+      {
+        "rank": 40,
+        "year": "252",
+        "action": "시상으로 이동해 방어를 맡고 257년 수춘 구원전에 출진"
+      },
+      {
+        "rank": 133,
+        "year": "259",
+        "action": "진군대장군·서릉독에 올라 서부 방어선을 총괄함"
+      },
+      {
+        "rank": 10,
+        "year": "270",
+        "action": "낙향·강릉 일대 도독이 되어 양호의 서진군과 대치함"
+      },
+      {
+        "rank": 133,
+        "year": "272",
+        "action": "보천의 반란과 양호의 구원군을 서릉에서 격파함"
+      }
+    ]
+  },
+  "XUSHENG": {
+    "id": "XUSHENG",
+    "name": "서성",
+    "hanja": "徐盛",
+    "courtesy": "문향(文嚮)",
+    "faction": "동오(東吳)",
+    "color": "#b91c1c",
+    "stops": [
+      {
+        "rank": 149,
+        "year": "195",
+        "action": "낭야 거현 출신으로 전란을 피해 강동으로 남하함"
+      },
+      {
+        "rank": 40,
+        "year": "200",
+        "action": "손권 초기 별부사마로 무호·임성에서 산월을 막아냄"
+      },
+      {
+        "rank": 35,
+        "year": "213",
+        "action": "유수구 전역에서 장흠·주태 등과 함께 조조군을 방어함"
+      },
+      {
+        "rank": 13,
+        "year": "222",
+        "action": "이릉 전투에서 육손의 반격에 맞춰 촉군 영채를 돌파함"
+      },
+      {
+        "rank": 35,
+        "year": "222",
+        "action": "동구 전투에서 강풍 피해를 수습해 조휴의 군사를 격퇴함"
+      },
+      {
+        "rank": 98,
+        "year": "224",
+        "action": "조비의 남하 때 광릉 장강변에 가짜 성벽을 세워 철수 유도"
+      }
+    ]
+  },
+  "DONGZHUO": {
+    "id": "DONGZHUO",
+    "name": "동탁",
+    "hanja": "董卓",
+    "courtesy": "중영(仲穎)",
+    "faction": "군웅/격전지",
+    "color": "#f97316",
+    "stops": [
+      {
+        "rank": 75,
+        "year": "139",
+        "action": "농서 임조에서 출생해 변방의 사나운 무장으로 성장함"
+      },
+      {
+        "rank": 89,
+        "year": "184",
+        "action": "중랑장으로 광종 황건적을 토벌하다 패전하여 면직됨"
+      },
+      {
+        "rank": 64,
+        "year": "185",
+        "action": "서량의 반란군을 진압하고 병력을 장악해 대군웅으로 부상"
+      },
+      {
+        "rank": 1,
+        "year": "189",
+        "action": "하진의 소환으로 입경하여 소제를 폐위하고 헌제를 옹립함"
+      },
+      {
+        "rank": 21,
+        "year": "190",
+        "action": "반동탁 연합군의 진격을 막고 낙양을 불태우며 서천을 단행"
+      },
+      {
+        "rank": 101,
+        "year": "191",
+        "action": "미현에 난공불락의 성채 미오를 쌓고 재물을 은닉하며 횡포"
+      },
+      {
+        "rank": 3,
+        "year": "192",
+        "action": "왕윤·여포의 연환계에 속아 입궁했다가 장안에서 피살됨"
+      }
+    ]
+  },
+  "YUANSHAO": {
+    "id": "YUANSHAO",
+    "name": "원소",
+    "hanja": "袁紹",
+    "courtesy": "본초(本初)",
+    "faction": "군웅/격전지",
+    "color": "#d97706",
+    "stops": [
+      {
+        "rank": 142,
+        "year": "154",
+        "action": "사세삼공의 명문 여남 원씨 가문 출신으로 중앙에 진출함"
+      },
+      {
+        "rank": 1,
+        "year": "189",
+        "action": "십상시를 숙청하고 동탁에 맞서 낙양을 탈출해 반동탁 결의"
+      },
+      {
+        "rank": 190,
+        "year": "190",
+        "action": "발해 태수로 반동탁 연합군 맹주에 추대되어 북방 기반 구축"
+      },
+      {
+        "rank": 6,
+        "year": "191",
+        "action": "한복으로부터 기주목 자리를 넘겨받아 업성을 본거지로 삼음"
+      },
+      {
+        "rank": 66,
+        "year": "191",
+        "action": "계교 전투에서 공손찬의 백마의종을 격파하며 하북 패권 장악"
+      },
+      {
+        "rank": 67,
+        "year": "199",
+        "action": "장기 포위전 끝에 역경을 함락하고 공손찬을 멸망시킴"
+      },
+      {
+        "rank": 8,
+        "year": "200",
+        "action": "오소 군량고를 잃고 조조에게 관도에서 참패하여 세력이 꺾임"
+      },
+      {
+        "rank": 6,
+        "year": "202",
+        "action": "창정 패전 후 병이 악화되어 본거지 업성에서 분사함"
+      }
+    ]
+  },
+  "YUANSHU": {
+    "id": "YUANSHU",
+    "name": "원술",
+    "hanja": "袁術",
+    "courtesy": "공로(公路)",
+    "faction": "군웅/격전지",
+    "color": "#b45309",
+    "stops": [
+      {
+        "rank": 142,
+        "year": "155",
+        "action": "명문 여남 원씨 가문에서 태어나 협기와 호화로 이름을 날림"
+      },
+      {
+        "rank": 1,
+        "year": "189",
+        "action": "동탁의 횡포를 피해 낙양을 떠나 후장군으로서 남양으로 이동"
+      },
+      {
+        "rank": 26,
+        "year": "190",
+        "action": "손견의 협조로 남양을 점거하고 형주·중원을 아우르며 세력화"
+      },
+      {
+        "rank": 49,
+        "year": "193",
+        "action": "북상하다 조조에게 봉구에서 참패하고 회남으로 후퇴함"
+      },
+      {
+        "rank": 33,
+        "year": "197",
+        "action": "전국의 옥새를 믿고 수춘에서 황제를 칭하며 중가 국호 선포"
+      },
+      {
+        "rank": 148,
+        "year": "199",
+        "action": "원소에게 의탁하려 북상하다 회남에서 퇴로가 막혀 울분 속에 사망"
+      }
+    ]
+  },
+  "LIUBIAO": {
+    "id": "LIUBIAO",
+    "name": "유표",
+    "hanja": "劉表",
+    "courtesy": "경승(景升)",
+    "faction": "군웅/격전지",
+    "color": "#9333ea",
+    "stops": [
+      {
+        "rank": 152,
+        "year": "142",
+        "action": "산양군 출신으로 팔준의 명성을 얻었으나 당고의 화로 은거함"
+      },
+      {
+        "rank": 144,
+        "year": "190",
+        "action": "형주자사로 부임해 의성에 주둔하며 괴량·채모와 호족을 통합"
+      },
+      {
+        "rank": 9,
+        "year": "191",
+        "action": "양양으로 치소를 옮겨 손견군의 공세를 막고 손견을 전사시킴"
+      },
+      {
+        "rank": 39,
+        "year": "199",
+        "action": "장강 중류 하구를 수비하며 손책과 강동 세력의 서진을 견제함"
+      },
+      {
+        "rank": 23,
+        "year": "201",
+        "action": "조조를 피해 의탁한 유비를 받아들여 신야에 주둔시키며 북방 방어"
+      },
+      {
+        "rank": 9,
+        "year": "208",
+        "action": "조조의 남하를 앞두고 양양에서 병으로 별세하며 후계 갈등 발발"
+      }
+    ]
+  },
+  "LIUZHANG": {
+    "id": "LIUZHANG",
+    "name": "유장",
+    "hanja": "劉璋",
+    "courtesy": "계옥(季玉)",
+    "faction": "군웅/격전지",
+    "color": "#a855f7",
+    "stops": [
+      {
+        "rank": 4,
+        "year": "194",
+        "action": "부친 유언의 뒤를 이어 익주목이 되어 성도를 기반으로 통치함"
+      },
+      {
+        "rank": 11,
+        "year": "200",
+        "action": "자립한 장로와 결별하고 그 일족을 처형해 한중과 대립함"
+      },
+      {
+        "rank": 63,
+        "year": "211",
+        "action": "장로 방어를 위해 유비를 익주로 초빙해 부성에서 성대히 맞이함"
+      },
+      {
+        "rank": 43,
+        "year": "213",
+        "action": "유비의 기습으로 낙성이 포위되고 명장 장임이 전사하며 위기 고조"
+      },
+      {
+        "rank": 4,
+        "year": "214",
+        "action": "성도를 포위당하자 백성의 희생을 막으려 유비에게 항복함"
+      },
+      {
+        "rank": 91,
+        "year": "214",
+        "action": "항복 후 가족과 함께 형주 공안으로 이주해 여생을 보냄"
+      },
+      {
+        "rank": 170,
+        "year": "219",
+        "action": "손권에게 익주목에 봉해져 자귀에 주둔했다가 이듬해 별세함"
+      }
+    ]
+  },
+  "GONGSUNZAN": {
+    "id": "GONGSUNZAN",
+    "name": "공손찬",
+    "hanja": "公孫瓚",
+    "courtesy": "백규(伯珪)",
+    "faction": "군웅/격전지",
+    "color": "#7c3aed",
+    "stops": [
+      {
+        "rank": 100,
+        "year": "170",
+        "action": "탁군 노식 문하에서 유비와 동문수학하며 무인으로서 뜻을 키움"
+      },
+      {
+        "rank": 186,
+        "year": "188",
+        "action": "우북평에서 백마의종을 이끌고 오환·선비를 격파해 위명을 떨침"
+      },
+      {
+        "rank": 66,
+        "year": "191",
+        "action": "기주 패권을 놓고 원소와 계교에서 맞붙었으나 국의에게 참패함"
+      },
+      {
+        "rank": 184,
+        "year": "193",
+        "action": "유주목 유우를 공격해 처형하고 계현을 장악해 유주를 통일함"
+      },
+      {
+        "rank": 67,
+        "year": "195",
+        "action": "원소의 공세에 대비해 역경에 10중 토성을 쌓고 농성전을 준비"
+      },
+      {
+        "rank": 67,
+        "year": "199",
+        "action": "원소의 땅굴 작전으로 역경이 함락되자 가족을 죽이고 자결함"
+      }
+    ]
+  },
+  "MATENG": {
+    "id": "MATENG",
+    "name": "마등",
+    "hanja": "馬騰",
+    "courtesy": "수성(壽成)",
+    "faction": "군웅/격전지",
+    "color": "#ca8a04",
+    "stops": [
+      {
+        "rank": 75,
+        "year": "184",
+        "action": "농서에서 변장·한수와 함께 양주 반란을 일으켜 세력을 키움"
+      },
+      {
+        "rank": 64,
+        "year": "187",
+        "action": "왕국을 맹주로 서량을 거점 삼아 후한 조정의 토벌군과 항쟁"
+      },
+      {
+        "rank": 3,
+        "year": "194",
+        "action": "한수와 함께 장안의 이각·곽사를 쳤으나 군량 부족으로 회군"
+      },
+      {
+        "rank": 101,
+        "year": "195",
+        "action": "장안 혼란 후 조정의 회유를 받아 미현에 주둔하며 관서 안정"
+      },
+      {
+        "rank": 3,
+        "year": "202",
+        "action": "종요를 도와 원소의 잔당인 곽원·고간을 토벌하며 조조와 협력"
+      },
+      {
+        "rank": 6,
+        "year": "208",
+        "action": "조조의 부름으로 입조해 일족과 함께 업성에 인질로 체류함"
+      },
+      {
+        "rank": 6,
+        "year": "212",
+        "action": "장남 마초의 반란 여파로 업성에서 삼족과 함께 처형됨"
+      }
+    ]
+  },
+  "ZHANGLU": {
+    "id": "ZHANGLU",
+    "name": "장로",
+    "hanja": "張魯",
+    "courtesy": "공기(公祺)",
+    "faction": "군웅/격전지",
+    "color": "#9333ea",
+    "stops": [
+      {
+        "rank": 4,
+        "year": "190",
+        "action": "모친의 인연으로 익주목 유언의 휘하에 들어가 독의사마에 오름"
+      },
+      {
+        "rank": 11,
+        "year": "191",
+        "action": "한중 태수 소고를 제거하고 오두미도의 정교일치 정권을 세움"
+      },
+      {
+        "rank": 123,
+        "year": "200",
+        "action": "유장과 결별한 뒤 파군 일대의 판순만을 포섭해 세력을 확대"
+      },
+      {
+        "rank": 44,
+        "year": "215",
+        "action": "조조의 한중 원정에 맞서 양평관에서 저항했으나 방어선이 돌파됨"
+      },
+      {
+        "rank": 124,
+        "year": "215",
+        "action": "창고를 온전히 봉인한 채 파중 낭중으로 피신해 항복을 결정"
+      },
+      {
+        "rank": 11,
+        "year": "215",
+        "action": "한중으로 돌아와 조조에게 항복하고 진남장군·낭중후에 봉해짐"
+      },
+      {
+        "rank": 6,
+        "year": "216",
+        "action": "조조를 따라 업성으로 옮겨 후한 대우를 받으며 여생을 마침"
+      }
+    ]
+  },
+  "ZHANGJIAO": {
+    "id": "ZHANGJIAO",
+    "name": "장각",
+    "hanja": "張角",
+    "courtesy": "미상",
+    "faction": "군웅/격전지",
+    "color": "#d97706",
+    "stops": [
+      {
+        "rank": 89,
+        "year": "170",
+        "action": "거록에서 태평도를 창시하고 부적과 치병으로 백성을 규합함"
+      },
+      {
+        "rank": 143,
+        "year": "184",
+        "action": "36방 조직이 영천 등 중원 각지에서 일제히 봉기하며 확산"
+      },
+      {
+        "rank": 26,
+        "year": "184",
+        "action": "남양의 황건군이 관군을 꺾고 완성을 장악하며 호응하여 궐기"
+      },
+      {
+        "rank": 89,
+        "year": "184",
+        "action": "천공장군을 칭하며 광종에서 항전하다 지병이 악화되어 병사함"
+      },
+      {
+        "rank": 89,
+        "year": "184",
+        "action": "사후 황보숭의 공세로 광종이 함락되고 부관참시당하며 난 진압"
+      }
+    ]
+  },
+  "LIUXIE": {
+    "id": "LIUXIE",
+    "name": "헌제 유협",
+    "hanja": "劉協",
+    "courtesy": "백화(伯和)",
+    "faction": "군웅/격전지",
+    "color": "#ca8a04",
+    "stops": [
+      {
+        "rank": 1,
+        "year": "181",
+        "action": "낙양 궁중에서 영제와 왕미인 사이의 황자로 태어남"
+      },
+      {
+        "rank": 1,
+        "year": "189",
+        "action": "동탁이 소제를 폐위하자 후한 제14대 황제로 즉위함"
+      },
+      {
+        "rank": 3,
+        "year": "190",
+        "action": "동탁의 강제 천도로 장안에 옮겨져 권신 전횡을 겪음"
+      },
+      {
+        "rank": 106,
+        "year": "195",
+        "action": "장안을 탈출해 동쪽으로 이동 중 홍농에서 위기를 겪음"
+      },
+      {
+        "rank": 105,
+        "year": "195",
+        "action": "하동 태수 왕읍 등의 보호로 안읍에 임시 어가를 세움"
+      },
+      {
+        "rank": 1,
+        "year": "196",
+        "action": "불타 폐허가 된 옛 수도 낙양으로 돌아와 굶주림을 겪음"
+      },
+      {
+        "rank": 2,
+        "year": "196",
+        "action": "조조의 봉영으로 허도에 천도해 25년간 허위 천자로 지냄"
+      },
+      {
+        "rank": 50,
+        "year": "220",
+        "action": "조비에게 선양한 뒤 산양공으로 봉해져 여생을 보냄"
+      }
+    ]
+  },
+  "HUANGFUSONG": {
+    "id": "HUANGFUSONG",
+    "name": "황보숭",
+    "hanja": "皇甫嵩",
+    "courtesy": "의진(義眞)",
+    "faction": "군웅/격전지",
+    "color": "#d97706",
+    "stops": [
+      {
+        "rank": 154,
+        "year": "미상",
+        "action": "안정군 조나현의 무장 명문가 출신으로 학문과 무예를 익힘"
+      },
+      {
+        "rank": 143,
+        "year": "184",
+        "action": "황건적 난이 일어나자 주준과 연합해 영천에서 대승함"
+      },
+      {
+        "rank": 89,
+        "year": "184",
+        "action": "광종에서 장량군을 격파하고 황건적 주력을 궤멸시킴"
+      },
+      {
+        "rank": 41,
+        "year": "188",
+        "action": "양주 반란군 왕국이 진창을 포위하자 굳게 지켜 반격함"
+      },
+      {
+        "rank": 101,
+        "year": "192",
+        "action": "동탁 주살 직후 미오를 쳐 동민 등 일족을 처단함"
+      },
+      {
+        "rank": 3,
+        "year": "195",
+        "action": "정서장군과 태위를 역임하고 장안에서 원로로 병사함"
+      }
+    ]
+  },
+  "CHENGONG": {
+    "id": "CHENGONG",
+    "name": "진궁",
+    "hanja": "陳宮",
+    "courtesy": "공대(公臺)",
+    "faction": "군웅/격전지",
+    "color": "#f97316",
+    "stops": [
+      {
+        "rank": 182,
+        "year": "192",
+        "action": "동군 출신으로 조조를 연주목으로 추대하는 데 앞장섬"
+      },
+      {
+        "rank": 49,
+        "year": "194",
+        "action": "조조에게 반기를 들고 장막과 손잡아 여포를 영입함"
+      },
+      {
+        "rank": 48,
+        "year": "194",
+        "action": "복양을 거점으로 조조군과 치열한 공방전을 펼침"
+      },
+      {
+        "rank": 88,
+        "year": "194",
+        "action": "연주 대다수를 장악했으나 견성 공략에는 실패함"
+      },
+      {
+        "rank": 37,
+        "year": "198",
+        "action": "여포를 도와 소패의 유비를 쫓아내고 하비를 방어함"
+      },
+      {
+        "rank": 17,
+        "year": "199",
+        "action": "하비 함락 후 조조의 회유를 거부하고 의연히 처형당함"
+      }
+    ]
+  },
+  "GAOSHUN": {
+    "id": "GAOSHUN",
+    "name": "고순",
+    "hanja": "高順",
+    "courtesy": "미상",
+    "faction": "군웅/격전지",
+    "color": "#9333ea",
+    "stops": [
+      {
+        "rank": 17,
+        "year": "196",
+        "action": "학맹의 반란을 신속히 진압하고 정예 함진영을 이끔"
+      },
+      {
+        "rank": 37,
+        "year": "198",
+        "action": "장료와 소패를 공격해 유비와 하후돈 구원군을 격파함"
+      },
+      {
+        "rank": 17,
+        "year": "198",
+        "action": "조조군이 하비를 수공으로 포위하자 끝까지 항전함"
+      },
+      {
+        "rank": 17,
+        "year": "199",
+        "action": "부하들의 배신으로 사로잡힌 뒤 말없이 처형당함"
+      }
+    ]
+  },
+  "YANLIANG": {
+    "id": "YANLIANG",
+    "name": "안량",
+    "hanja": "顏良",
+    "courtesy": "미상",
+    "faction": "군웅/격전지",
+    "color": "#a855f7",
+    "stops": [
+      {
+        "rank": 6,
+        "year": "191",
+        "action": "원소가 기주를 장악하자 핵심 맹장으로 중용됨"
+      },
+      {
+        "rank": 66,
+        "year": "192",
+        "action": "공손찬과의 기주 쟁패 국면에 원소군으로 참여함"
+      },
+      {
+        "rank": 71,
+        "year": "200",
+        "action": "관도 대전 전초전으로 여양에 진군해 도하를 준비함"
+      },
+      {
+        "rank": 31,
+        "year": "200",
+        "action": "백마성을 포위하다 기습한 관우의 일격에 전사함"
+      }
+    ]
+  },
+  "WENCHOU": {
+    "id": "WENCHOU",
+    "name": "문추",
+    "hanja": "文醜",
+    "courtesy": "미상",
+    "faction": "군웅/격전지",
+    "color": "#b45309",
+    "stops": [
+      {
+        "rank": 6,
+        "year": "191",
+        "action": "안량과 함께 원소군의 양대 맹장으로 명성을 떨침"
+      },
+      {
+        "rank": 66,
+        "year": "192",
+        "action": "공손찬과의 기주 쟁패 국면에 원소군으로 참여함"
+      },
+      {
+        "rank": 71,
+        "year": "200",
+        "action": "안량 전사 직후 여양에서 황하를 건너 반격에 나섬"
+      },
+      {
+        "rank": 32,
+        "year": "200",
+        "action": "연진 남쪽에서 조조의 유인책에 빠져 혼전 중 전사함"
+      }
+    ]
+  },
+  "ZHANGXIU": {
+    "id": "ZHANGXIU",
+    "name": "장수",
+    "hanja": "張繡",
+    "courtesy": "미상",
+    "faction": "군웅/격전지",
+    "color": "#c026d3",
+    "stops": [
+      {
+        "rank": 64,
+        "year": "미상",
+        "action": "양주 무위군 출신으로 숙부 장제를 따라 기병을 이끎"
+      },
+      {
+        "rank": 26,
+        "year": "197",
+        "action": "완성에서 항복 직후 급습해 조앙과 전위를 전사시킴"
+      },
+      {
+        "rank": 26,
+        "year": "198",
+        "action": "남양 일대에서 유표와 연합해 조조군을 다시 몰아붙임"
+      },
+      {
+        "rank": 2,
+        "year": "199",
+        "action": "가후의 진언에 따라 조조에게 재항복해 후대받음"
+      },
+      {
+        "rank": 8,
+        "year": "200",
+        "action": "관도 대전에 참전해 조조 진영의 맹장으로 공을 세움"
+      },
+      {
+        "rank": 76,
+        "year": "207",
+        "action": "오환 원정길에 유성으로 향하던 중 급병으로 사망함"
+      }
+    ]
+  },
+  "GONGSUNYUAN": {
+    "id": "GONGSUNYUAN",
+    "name": "공손연",
+    "hanja": "公孫淵",
+    "courtesy": "문의(文懿)",
+    "faction": "군웅/격전지",
+    "color": "#ca8a04",
+    "stops": [
+      {
+        "rank": 69,
+        "year": "228",
+        "action": "숙부 공손공을 축출하고 요동 태수 자리를 찬탈함"
+      },
+      {
+        "rank": 69,
+        "year": "233",
+        "action": "손권의 연왕 책봉을 거절하고 오 사신을 베어 바침"
+      },
+      {
+        "rank": 69,
+        "year": "237",
+        "action": "관구검을 격퇴한 뒤 스스로 연왕을 칭하고 자립함"
+      },
+      {
+        "rank": 69,
+        "year": "238",
+        "action": "사마의의 4만 위군 공세에 양평이 함락돼 처형당함"
+      }
+    ]
+  },
+  "CAIWENJI": {
+    "id": "CAIWENJI",
+    "name": "채문희",
+    "hanja": "蔡文姬",
+    "courtesy": "소희(昭姬/염)",
+    "faction": "군웅/격전지",
+    "color": "#d97706",
+    "stops": [
+      {
+        "rank": 49,
+        "year": "177",
+        "action": "진류군 어현에서 대학자 채옹의 딸로 태어남"
+      },
+      {
+        "rank": 3,
+        "year": "192",
+        "action": "부친 채옹의 옥사와 관중 전란으로 유랑을 시작함"
+      },
+      {
+        "rank": 189,
+        "year": "195",
+        "action": "흉노 기병에 납치되어 남흉노에서 12년간 머묾"
+      },
+      {
+        "rank": 2,
+        "year": "207",
+        "action": "조조의 속환으로 귀국해 고서 400편을 기억으로 복원함"
+      }
     ]
   }
 };
@@ -2505,7 +6963,9 @@ window.ShanShui3DTerrainEngine = (function () {
       return {
         mode: 'HERO',
         color: hero.color,
-        title: `${hero.name}(${hero.hanja}) 생애 행적`,
+        title: hero.courtesy && !hero.courtesy.startsWith('미상')
+          ? `${hero.name}(${hero.hanja} · ${hero.courtesy.replace(/\(.*?\)/g, '')}) 생애 행적`
+          : `${hero.name}(${hero.hanja}) 생애 행적`,
         stops: hero.stops
       };
     }
@@ -3389,7 +7849,7 @@ window.ShanShui3DTerrainEngine = (function () {
     state.activeCampaign = campId;
     if (campId !== 'ALL') {
       state.activeHero = 'NONE';
-      document.getElementById('select-hero-footprint').value = 'NONE';
+      syncHeroComboboxUI('NONE');
     }
     document.getElementById('select-campaign-tour').value = campId;
     state.journeyStepIdx = 0;
@@ -3398,12 +7858,13 @@ window.ShanShui3DTerrainEngine = (function () {
   }
 
   function selectHero(heroId) {
-    state.activeHero = heroId;
-    if (heroId !== 'NONE') {
+    const validId = heroId && HERO_FOOTPRINTS[heroId] ? heroId : 'NONE';
+    state.activeHero = validId;
+    if (validId !== 'NONE') {
       state.activeCampaign = 'ALL';
       document.getElementById('select-campaign-tour').value = 'ALL';
     }
-    document.getElementById('select-hero-footprint').value = heroId;
+    syncHeroComboboxUI(validId);
     state.journeyStepIdx = 0;
     updateJourneyBanner();
     renderInspectorAndGrid();
@@ -3425,7 +7886,7 @@ window.ShanShui3DTerrainEngine = (function () {
     if (state.rankTierFilter !== 'ALL') activeTags.push(`${state.rankTierFilter}위`);
     if (state.searchQuery.trim()) activeTags.push(`"${state.searchQuery.trim()}"`);
     if (state.activeCampaign !== 'ALL') activeTags.push('대장정');
-    if (state.activeHero !== 'NONE') activeTags.push('영웅 행적');
+    if (state.activeHero !== 'NONE' && HERO_FOOTPRINTS[state.activeHero]) activeTags.push(`영웅: ${HERO_FOOTPRINTS[state.activeHero].name}`);
     if (state.activeEra !== 'NONE') activeTags.push(`${state.activeEra}년`);
 
     const hasActiveFilter = activeTags.length > 0;
@@ -3924,7 +8385,7 @@ window.ShanShui3DTerrainEngine = (function () {
     document.getElementById('select-category').value = 'ALL';
     document.getElementById('select-rank-tier').value = 'ALL';
     document.getElementById('select-campaign-tour').value = 'ALL';
-    document.getElementById('select-hero-footprint').value = 'NONE';
+    syncHeroComboboxUI('NONE');
     document.querySelectorAll('#faction-filter-group [data-faction]').forEach(b => {
       b.classList.toggle('active', b.dataset.faction === 'ALL');
     });
@@ -4035,10 +8496,295 @@ window.ShanShui3DTerrainEngine = (function () {
     selectCampaign(e.target.value);
     setToolsPopover(false);
   });
-  document.getElementById('select-hero-footprint').addEventListener('change', e => {
-    selectHero(e.target.value);
-    setToolsPopover(false);
+  // --- Searchable 100-Hero Footprint Combobox Controller ---
+  const CHOSEONG_LIST = ['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+  function extractChoseong(str) {
+    let out = '';
+    for (let i = 0; i < str.length; i++) {
+      const code = str.charCodeAt(i) - 0xAC00;
+      if (code >= 0 && code <= 11171) {
+        out += CHOSEONG_LIST[Math.floor(code / 588)];
+      } else {
+        out += str[i];
+      }
+    }
+    return out;
+  }
+
+  const HERO_INDEX = Object.values(HERO_FOOTPRINTS).map(h => {
+    const shortFaction = (h.faction || '').replace(/\(.*?\)/g, '').replace('/격전지', '');
+    const courtesyClean = h.courtesy && !h.courtesy.startsWith('미상') ? h.courtesy : '';
+    const searchable = `${h.name} ${h.hanja} ${courtesyClean} ${h.faction} ${shortFaction} ${h.id}`.toLowerCase();
+    const choseong = extractChoseong(`${h.name} ${courtesyClean}`).replace(/\s+/g, '');
+    return { ...h, shortFaction, courtesyClean, searchable, choseong };
   });
+
+  const heroCombo = {
+    open: false,
+    faction: 'ALL',
+    query: '',
+    highlightIdx: -1,
+    filtered: HERO_INDEX.slice()
+  };
+
+  function syncHeroComboboxUI(heroId) {
+    const hiddenEl = document.getElementById('select-hero-footprint');
+    const inputEl = document.getElementById('hero-search-input');
+    const dotEl = document.getElementById('hero-active-dot');
+    const iconEl = document.getElementById('hero-search-icon');
+    const clearBtn = document.getElementById('hero-search-clear');
+    const badgeEl = document.getElementById('hero-selected-badge');
+    const clearSelBtn = document.getElementById('btn-hero-clear-selection');
+    if (hiddenEl) hiddenEl.value = heroId || 'NONE';
+
+    const hero = heroId && heroId !== 'NONE' ? HERO_FOOTPRINTS[heroId] : null;
+    if (hero) {
+      if (inputEl && document.activeElement !== inputEl) {
+        inputEl.value = `${hero.name} (${hero.hanja}) · ${hero.stops.length}곳`;
+      }
+      if (dotEl) {
+        dotEl.style.backgroundColor = hero.color;
+        dotEl.classList.remove('hidden');
+      }
+      if (iconEl) iconEl.classList.add('hidden');
+      if (clearBtn) clearBtn.classList.remove('hidden');
+      if (badgeEl) {
+        badgeEl.textContent = `${hero.name} · ${hero.stops.length}곳`;
+        badgeEl.classList.remove('hidden');
+      }
+      if (clearSelBtn) clearSelBtn.classList.remove('hidden');
+    } else {
+      if (inputEl && !heroCombo.open) inputEl.value = '';
+      if (dotEl) dotEl.classList.add('hidden');
+      if (iconEl) iconEl.classList.remove('hidden');
+      if (clearBtn) clearBtn.classList.toggle('hidden', !heroCombo.query);
+      if (badgeEl) badgeEl.classList.add('hidden');
+      if (clearSelBtn) clearSelBtn.classList.add('hidden');
+    }
+    if (heroCombo.open) renderHeroDropdown();
+  }
+
+  function filterHeroList() {
+    const q = heroCombo.query.trim().toLowerCase();
+    const qNoSpace = q.replace(/\s+/g, '');
+    const isChoseongOnly = qNoSpace.length > 0 && /^[ㄱ-ㅎ]+$/.test(qNoSpace);
+    heroCombo.filtered = HERO_INDEX.filter(h => {
+      if (heroCombo.faction !== 'ALL' && h.faction !== heroCombo.faction) return false;
+      if (!q) return true;
+      if (isChoseongOnly) return h.choseong.includes(qNoSpace);
+      return h.searchable.includes(q) || h.choseong.includes(qNoSpace);
+    });
+    if (heroCombo.highlightIdx >= heroCombo.filtered.length) {
+      heroCombo.highlightIdx = heroCombo.filtered.length > 0 ? 0 : -1;
+    }
+  }
+
+  function renderHeroDropdown() {
+    filterHeroList();
+    const listEl = document.getElementById('hero-dropdown-list');
+    const countEl = document.getElementById('hero-match-count');
+    if (!listEl) return;
+
+    const total = HERO_INDEX.length;
+    const shown = heroCombo.filtered.length;
+    if (countEl) {
+      countEl.textContent = heroCombo.query.trim() || heroCombo.faction !== 'ALL'
+        ? `검색 결과 ${shown} / ${total}인`
+        : `전체 ${total}인 (이름·한자·자·초성 검색)`;
+    }
+
+    if (shown === 0) {
+      listEl.innerHTML = `<div class="p-4 text-center text-xs" style="color: var(--ink-muted);">일치하는 무장이 없습니다.<br><span class="text-[10px]">예: 조조, 諸葛亮, 자룡, ㅈㄱㄹ, 촉한</span></div>`;
+      return;
+    }
+
+    const html = heroCombo.filtered.map((h, idx) => {
+      const isSelected = state.activeHero === h.id;
+      const isHighlighted = idx === heroCombo.highlightIdx;
+      const courtesyHtml = h.courtesyClean
+        ? `<span class="text-[10px] truncate" style="color: var(--ink-muted);">${escHtml(h.courtesyClean)}</span>`
+        : '';
+      return `<button type="button" role="option" aria-selected="${isSelected}" data-hero-id="${h.id}" data-hero-idx="${idx}" class="hero-option-item${isSelected ? ' is-selected' : ''}${isHighlighted ? ' is-highlighted' : ''}">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${h.color};"></span>
+          <div class="min-w-0">
+            <div class="flex items-baseline gap-1.5">
+              <span class="text-xs font-bold truncate">${escHtml(h.name)}</span>
+              <span class="text-[11px] font-serif-kr" style="color: var(--ink-secondary);">${escHtml(h.hanja)}</span>
+            </div>
+            ${courtesyHtml}
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <span class="hero-faction-badge" style="color:${h.color}; border-color:${h.color}55; background:${h.color}14;">${escHtml(h.shortFaction)}</span>
+          <span class="text-[10px] tabular-nums font-semibold" style="color: var(--ink-muted);">${h.stops.length}곳</span>
+        </div>
+      </button>`;
+    }).join('');
+    listEl.innerHTML = html;
+
+    if (heroCombo.highlightIdx >= 0) {
+      const activeOpt = listEl.querySelector(`[data-hero-idx="${heroCombo.highlightIdx}"]`);
+      if (activeOpt) activeOpt.scrollIntoView({ block: 'nearest' });
+    }
+  }
+
+  function setHeroDropdownOpen(open) {
+    heroCombo.open = open;
+    const panel = document.getElementById('hero-dropdown-panel');
+    const input = document.getElementById('hero-search-input');
+    const toggle = document.getElementById('hero-dropdown-toggle');
+    if (panel) panel.classList.toggle('hidden', !open);
+    if (input) input.setAttribute('aria-expanded', String(open));
+    if (toggle) toggle.textContent = open ? '▴' : '▾';
+    if (open) {
+      renderHeroDropdown();
+    } else {
+      heroCombo.highlightIdx = -1;
+      syncHeroComboboxUI(state.activeHero);
+    }
+  }
+
+  (function wireHeroCombobox() {
+    const inputEl = document.getElementById('hero-search-input');
+    const clearBtn = document.getElementById('hero-search-clear');
+    const toggleBtn = document.getElementById('hero-dropdown-toggle');
+    const listEl = document.getElementById('hero-dropdown-list');
+    const tabsEl = document.getElementById('hero-faction-tabs');
+    const clearSelBtn = document.getElementById('btn-hero-clear-selection');
+
+    if (inputEl) {
+      inputEl.addEventListener('focus', () => {
+        if (state.activeHero !== 'NONE' && HERO_FOOTPRINTS[state.activeHero]) {
+          inputEl.select();
+        }
+        heroCombo.query = '';
+        setHeroDropdownOpen(true);
+      });
+      inputEl.addEventListener('input', () => {
+        heroCombo.query = inputEl.value;
+        heroCombo.highlightIdx = 0;
+        if (clearBtn) clearBtn.classList.toggle('hidden', !heroCombo.query && state.activeHero === 'NONE');
+        if (!heroCombo.open) {
+          setHeroDropdownOpen(true);
+        } else {
+          renderHeroDropdown();
+        }
+      });
+      inputEl.addEventListener('keydown', e => {
+        if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          if (!heroCombo.open) setHeroDropdownOpen(true);
+          if (heroCombo.filtered.length > 0) {
+            heroCombo.highlightIdx = (heroCombo.highlightIdx + 1) % heroCombo.filtered.length;
+            renderHeroDropdown();
+          }
+        } else if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          if (!heroCombo.open) setHeroDropdownOpen(true);
+          if (heroCombo.filtered.length > 0) {
+            heroCombo.highlightIdx = (heroCombo.highlightIdx - 1 + heroCombo.filtered.length) % heroCombo.filtered.length;
+            renderHeroDropdown();
+          }
+        } else if (e.key === 'Enter') {
+          e.preventDefault();
+          if (!heroCombo.open) {
+            setHeroDropdownOpen(true);
+            return;
+          }
+          const pick = heroCombo.filtered[Math.max(0, heroCombo.highlightIdx)];
+          if (pick) {
+            heroCombo.query = '';
+            inputEl.blur();
+            selectHero(pick.id);
+            setHeroDropdownOpen(false);
+            setToolsPopover(false);
+          }
+        } else if (e.key === 'Escape') {
+          if (heroCombo.open) {
+            e.stopPropagation();
+            heroCombo.query = '';
+            setHeroDropdownOpen(false);
+            inputEl.blur();
+          }
+        }
+      });
+    }
+
+    if (toggleBtn) {
+      toggleBtn.addEventListener('click', e => {
+        e.stopPropagation();
+        if (heroCombo.open) {
+          heroCombo.query = '';
+          setHeroDropdownOpen(false);
+        } else {
+          heroCombo.query = '';
+          if (inputEl) inputEl.value = '';
+          setHeroDropdownOpen(true);
+          if (inputEl) inputEl.focus();
+        }
+      });
+    }
+
+    if (clearBtn) {
+      clearBtn.addEventListener('click', e => {
+        e.stopPropagation();
+        if (heroCombo.query) {
+          heroCombo.query = '';
+          if (inputEl) inputEl.value = '';
+          renderHeroDropdown();
+          if (inputEl) inputEl.focus();
+        } else if (state.activeHero !== 'NONE') {
+          selectHero('NONE');
+          setHeroDropdownOpen(false);
+        }
+      });
+    }
+
+    if (clearSelBtn) {
+      clearSelBtn.addEventListener('click', e => {
+        e.stopPropagation();
+        heroCombo.query = '';
+        selectHero('NONE');
+        setHeroDropdownOpen(false);
+      });
+    }
+
+    if (tabsEl) {
+      tabsEl.addEventListener('click', e => {
+        const btn = e.target.closest('[data-hero-faction]');
+        if (!btn) return;
+        e.stopPropagation();
+        heroCombo.faction = btn.dataset.heroFaction;
+        heroCombo.highlightIdx = 0;
+        tabsEl.querySelectorAll('[data-hero-faction]').forEach(b => {
+          b.classList.toggle('active', b.dataset.heroFaction === heroCombo.faction);
+        });
+        renderHeroDropdown();
+        if (inputEl) inputEl.focus();
+      });
+    }
+
+    if (listEl) {
+      listEl.addEventListener('click', e => {
+        const opt = e.target.closest('[data-hero-id]');
+        if (!opt) return;
+        e.stopPropagation();
+        const hid = opt.dataset.heroId;
+        heroCombo.query = '';
+        selectHero(hid);
+        setHeroDropdownOpen(false);
+        setToolsPopover(false);
+      });
+    }
+
+    document.addEventListener('click', e => {
+      if (heroCombo.open && !e.target.closest('#hero-combobox')) {
+        heroCombo.query = '';
+        setHeroDropdownOpen(false);
+      }
+    });
+  })();
   document.getElementById('btn-toggle-march').addEventListener('click', () => {
     setMarchMode(!state.marchMode);
     setToolsPopover(false);
@@ -4167,7 +8913,7 @@ window.ShanShui3DTerrainEngine = (function () {
     state.activeCampaign = 'ALL';
     state.activeHero = 'NONE';
     document.getElementById('select-campaign-tour').value = 'ALL';
-    document.getElementById('select-hero-footprint').value = 'NONE';
+    syncHeroComboboxUI('NONE');
     updateJourneyBanner();
     renderInspectorAndGrid();
     syncUrlHash();
