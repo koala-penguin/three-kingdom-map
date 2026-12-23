@@ -667,7 +667,7 @@ html, body {
             <button id="btn-toggle-provinces" type="button" class="btn-atlas text-xs !justify-start" aria-pressed="false">🗺️ 후한 13주 경계</button>
             <button id="btn-toggle-era-bar" type="button" class="btn-atlas active text-xs !justify-start" aria-expanded="true" aria-controls="era-timeline-bar">⏳ 연대기 바 표시</button>
             <button id="btn-toggle-era-radar" type="button" class="btn-atlas text-xs !justify-start" aria-pressed="false">📡 동시대 영웅 레이더</button>
-            <button id="btn-toggle-label-density" type="button" class="btn-atlas active text-xs !justify-start" aria-pressed="true">🏷️ 라벨 자동밀도 (ON)</button>
+            <button id="btn-toggle-label-density" type="button" class="btn-atlas text-xs !justify-start" aria-pressed="false">🏷️ 전체 200 지명 표시 (ON)</button>
             <button id="btn-toggle-march" type="button" class="btn-atlas text-xs !justify-start" aria-pressed="false">🌾 병참·행군 시뮬레이터</button>
             <button id="btn-open-quiz" type="button" class="btn-atlas text-xs !justify-start">🎯 역사지리 퀴즈</button>
             <button id="btn-tools-cinematic-tour" type="button" class="btn-atlas text-xs !justify-start">🎬 10장 시네마틱 투어</button>
@@ -9558,7 +9558,7 @@ window.ShanShui3DTerrainEngine = (function () {
     journeyPlaySpeed: 1, // 1 or 2
     eraRadarOn: false,
     eraRadarYear: 208,
-    autoLabelDensity: true,
+    autoLabelDensity: false,
     tourActive: false,
     tourPaused: false,
     tourChapterIdx: 0,
@@ -10542,6 +10542,19 @@ window.ShanShui3DTerrainEngine = (function () {
       ctx.globalAlpha = dimmed ? 0.24 : n.isMicroDot ? 0.44 : 1.0;
 
       if (has3DCitadel) {
+        // At wide zoom-out, draw a clean faction-colored anchor dot so every clickable 3D city is unmistakable
+        if (state.cam.zoom < 1.35) {
+          const fCol = ({'조위(曹魏)':'#3b73b9','촉한(蜀漢)':'#2d8a61','동오(東吳)':'#c94130','삼국격전지':'#c98a2c'}[n.item.factionGroup] || '#7c5ca0');
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(n.sx, n.sy, n.item.rank <= 10 ? 4.4 : 3.3, 0, Math.PI * 2);
+          ctx.fillStyle = fCol;
+          ctx.fill();
+          ctx.strokeStyle = isDark ? '#f5e6be' : '#fff8e8';
+          ctx.lineWidth = 1.25;
+          ctx.stroke();
+          ctx.restore();
+        }
         // Show an elegant zoom-aware golden halo ring when focused/selected/hovered/journey stop
         if (n.isPriorityBoost) {
           const ringR = Math.max(10, Math.min(26, (cMeta.radius3D || 1.4) * 7.2 * Math.pow(state.cam.zoom, 0.55)));
@@ -10569,83 +10582,115 @@ window.ShanShui3DTerrainEngine = (function () {
     }
     ctx.globalAlpha = 1.0;
 
-    // Solve & Draw Calligraphic Silk/Parchment City Nameplates (Zero Overlaps + 3-Tier UX Diet!)
+    // Solve & Draw Calligraphic City Nameplates — ALL 200/200 Guaranteed Visible Even at Max Zoom-Out!
+    const forceShowAll = !state.autoLabelDensity;
+    const wideZoom = state.cam.zoom < 1.12;
+    const EXTENDED_OFFSETS = [
+      [0, 1, 'center', 1.0], [1, 0, 'left', 1.0], [-1, 0, 'right', 1.0], [0, -1, 'center', 1.0],
+      [1, -1, 'left', 1.0], [1, 1, 'left', 1.0], [-1, -1, 'right', 1.0], [-1, 1, 'right', 1.0],
+      [0, 1, 'center', 1.85], [0, -1, 'center', 1.85], [1, 0, 'left', 1.85], [-1, 0, 'right', 1.85],
+      [1, 1, 'left', 1.9], [-1, 1, 'right', 1.9], [1, -1, 'left', 1.9], [-1, -1, 'right', 1.9]
+    ];
+
     for (const n of activeNodes) {
       const item = n.item;
-      const eligible = !n.isMicroDot || n.isPriorityBoost;
+      const eligible = forceShowAll || !n.isMicroDot || n.isPriorityBoost;
       if (!eligible) continue;
 
       const isCap = item.rank <= 6;
       const cMeta = terrain3D && terrain3D.isWebGL && terrain3D.getCastleMeta ? terrain3D.getCastleMeta(item.rank) : null;
       const has3DCitadel = !!(cMeta && cMeta.hasMesh);
       const isFocused = item.rank === state.hoveredRank || item.rank === state.selectedRank || (journeyRankSet && journeyRankSet.has(item.rank));
-      const font = isCap ? '700 12.5px "Noto Serif KR", serif' : has3DCitadel ? '600 11px "Noto Serif KR", serif' : '600 10.8px "Noto Sans KR", sans-serif';
+      const useBanner = (has3DCitadel && (!wideZoom || item.rank <= 30)) || isFocused;
+      const font = isCap
+        ? (wideZoom ? '700 11px "Noto Serif KR", serif' : '700 12.5px "Noto Serif KR", serif')
+        : useBanner
+        ? (wideZoom ? '600 10px "Noto Serif KR", serif' : '600 11px "Noto Serif KR", serif')
+        : (wideZoom ? '600 9.2px "Noto Sans KR", sans-serif' : '600 10.5px "Noto Sans KR", sans-serif');
       ctx.font = font;
-      const baseName = state.cam.zoom < 1.18 ? item.name.replace(/\([^)]*\)/g, '').trim() : item.name;
-      const shortName = baseName.length > 9 ? baseName.slice(0, 8) + '…' : baseName;
+      const baseName = state.cam.zoom < 1.25 ? item.name.replace(/\([^)]*\)/g, '').trim() : item.name;
+      const maxChars = wideZoom ? 6 : 9;
+      const shortName = baseName.length > maxChars ? baseName.slice(0, maxChars - 1) + '…' : baseName;
       const textW = ctx.measureText(shortName).width;
-      const useBanner = has3DCitadel || isFocused;
-      const w = textW + (useBanner ? 18 : 6);
-      const h = isCap ? 21 : useBanner ? 18.5 : 16;
-      const castleGap = has3DCitadel ? Math.max(12, Math.min(26, (cMeta.radius3D || 1.4) * 7.8 * Math.pow(state.cam.zoom, 0.45))) : (n.r + 6);
-      const gap = castleGap;
+      const w = textW + (useBanner ? (wideZoom ? 13 : 18) : 4);
+      const h = isCap ? (wideZoom ? 16.5 : 21) : useBanner ? (wideZoom ? 15 : 18.5) : (wideZoom ? 12.5 : 15.5);
+      const castleGap = has3DCitadel
+        ? (wideZoom ? 7 : Math.max(12, Math.min(26, (cMeta.radius3D || 1.4) * 7.8 * Math.pow(state.cam.zoom, 0.45))))
+        : (wideZoom ? 5 : n.r + 5);
       const fCol = ({'조위(曹魏)':'#3b73b9','촉한(蜀漢)':'#2d8a61','동오(東吳)':'#c94130','삼국격전지':'#c98a2c'}[item.factionGroup] || '#7c5ca0');
-      const tryOffsets = has3DCitadel
-        ? [[0, 1, 'center'], [1, 0, 'left'], [-1, 0, 'right'], [0, -1, 'center']]
-        : OFFSETS;
 
-      for (const [dx, dy, align] of tryOffsets) {
-        const x1 = align === 'left' ? n.sx + gap : align === 'right' ? n.sx - gap - w : n.sx - w / 2;
-        const y1 = dy === 0 ? n.sy - h / 2 : dy > 0 ? n.sy + gap : n.sy - gap - h;
+      let placed = null;
+      for (const [dx, dy, align, mul] of EXTENDED_OFFSETS) {
+        const g = castleGap * mul;
+        const x1 = align === 'left' ? n.sx + g : align === 'right' ? n.sx - g - w : n.sx - w / 2;
+        const y1 = dy === 0 ? n.sy - h / 2 : dy > 0 ? n.sy + g : n.sy - g - h;
         if (fits(x1, y1, x1 + w, y1 + h) || item.rank === state.hoveredRank || item.rank === state.selectedRank) {
-          insertBox({ x1, y1, x2: x1 + w, y2: y1 + h });
-          const cy = y1 + h / 2 + 0.5;
-          ctx.font = font;
-          ctx.textBaseline = 'middle';
-
-          if (isFocused) {
-            ctx.fillStyle = '#cfa952';
-            ctx.strokeStyle = '#181108';
-            ctx.lineWidth = 1.3;
-            ctx.beginPath();
-            drawRoundRect(ctx, x1, y1, w, h, 3.5);
-            ctx.fill();
-            ctx.stroke();
-            ctx.fillStyle = '#140e06';
-            ctx.textAlign = 'center';
-            ctx.fillText(shortName, x1 + w / 2, cy);
-          } else if (has3DCitadel) {
-            // Calligraphic Calligraphic Silk/Wood City Nameplate with Faction Crest Seal Bar!
-            ctx.save();
-            ctx.fillStyle = isDark ? 'rgba(13, 19, 30, 0.86)' : 'rgba(248, 242, 228, 0.88)';
-            ctx.strokeStyle = isDark ? 'rgba(207, 169, 82, 0.65)' : 'rgba(116, 86, 42, 0.62)';
-            ctx.lineWidth = isCap ? 1.25 : 0.95;
-            ctx.beginPath();
-            drawRoundRect(ctx, x1, y1, w, h, 3);
-            ctx.fill();
-            ctx.stroke();
-            // Left vertical faction crest seal bar
-            ctx.fillStyle = fCol;
-            ctx.beginPath();
-            drawRoundRect(ctx, x1 + 2.5, y1 + 2.5, 4, h - 5, 1.5);
-            ctx.fill();
-            // Crisp serif city name
-            ctx.fillStyle = isDark ? '#f4e7c6' : '#1f160c';
-            ctx.textAlign = 'left';
-            ctx.fillText(shortName, x1 + 10, cy);
-            ctx.restore();
-          } else {
-            // Pure museum cartographic halo typography for secondary towns/sites
-            ctx.textAlign = 'center';
-            ctx.lineJoin = 'round';
-            ctx.lineWidth = 3.2;
-            ctx.strokeStyle = haloColor;
-            ctx.strokeText(shortName, x1 + w / 2, cy);
-            ctx.fillStyle = stdTextColor;
-            ctx.fillText(shortName, x1 + w / 2, cy);
-          }
+          placed = { x1, y1, leader: mul > 1.2 };
           break;
         }
+      }
+      // Hard guarantee when showing all 200 labels: NEVER drop a location name!
+      if (!placed && forceShowAll) {
+        const altDir = (item.rank % 2 === 0) ? 1 : -1;
+        const x1 = n.sx - w / 2;
+        const y1 = altDir > 0 ? n.sy + castleGap : n.sy - castleGap - h;
+        placed = { x1, y1, leader: false };
+      }
+      if (!placed) continue;
+
+      const { x1, y1, leader } = placed;
+      insertBox({ x1, y1, x2: x1 + w, y2: y1 + h });
+      const cy = y1 + h / 2 + 0.5;
+      ctx.font = font;
+      ctx.textBaseline = 'middle';
+
+      if (leader) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(n.sx, n.sy);
+        ctx.lineTo(x1 + w / 2, cy);
+        ctx.strokeStyle = isDark ? 'rgba(220, 200, 150, 0.42)' : 'rgba(65, 48, 28, 0.36)';
+        ctx.lineWidth = 0.85;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      if (isFocused) {
+        ctx.fillStyle = '#cfa952';
+        ctx.strokeStyle = '#181108';
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        drawRoundRect(ctx, x1, y1, w, h, 3.5);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#140e06';
+        ctx.textAlign = 'center';
+        ctx.fillText(shortName, x1 + w / 2, cy);
+      } else if (useBanner) {
+        ctx.save();
+        ctx.fillStyle = isDark ? 'rgba(13, 19, 30, 0.86)' : 'rgba(248, 242, 228, 0.90)';
+        ctx.strokeStyle = isDark ? 'rgba(207, 169, 82, 0.65)' : 'rgba(116, 86, 42, 0.62)';
+        ctx.lineWidth = isCap ? 1.2 : 0.9;
+        ctx.beginPath();
+        drawRoundRect(ctx, x1, y1, w, h, 2.8);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = fCol;
+        ctx.beginPath();
+        drawRoundRect(ctx, x1 + 2.2, y1 + 2.2, 3.4, h - 4.4, 1.2);
+        ctx.fill();
+        ctx.fillStyle = isDark ? '#f4e7c6' : '#1f160c';
+        ctx.textAlign = 'left';
+        ctx.fillText(shortName, x1 + 8.5, cy);
+        ctx.restore();
+      } else {
+        ctx.textAlign = 'center';
+        ctx.lineJoin = 'round';
+        ctx.lineWidth = wideZoom ? 2.6 : 3.2;
+        ctx.strokeStyle = haloColor;
+        ctx.strokeText(shortName, x1 + w / 2, cy);
+        ctx.fillStyle = has3DCitadel ? capTextColor : stdTextColor;
+        ctx.fillText(shortName, x1 + w / 2, cy);
       }
     }
 
@@ -12857,7 +12902,7 @@ window.ShanShui3DTerrainEngine = (function () {
     if (btn) {
       btn.classList.toggle('active', state.autoLabelDensity);
       btn.setAttribute('aria-pressed', String(state.autoLabelDensity));
-      btn.textContent = state.autoLabelDensity ? '🏷️ 라벨 자동밀도 (ON)' : '🏷️ 전체 200 라벨 표시';
+      btn.textContent = state.autoLabelDensity ? '🏷️ 라벨 자동축소 (ON)' : '🏷️ 전체 200 지명 표시 (ON)';
     }
     renderMapFrame();
     syncUrlHash();
